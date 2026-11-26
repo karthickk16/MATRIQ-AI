@@ -1,4 +1,9 @@
-# MATRIQ AI — Day 1 backend
+# MATRIQ AI — Day 1 and Day 2
+
+Day 2 now adds deterministic normalization and source-backed technical attribute
+extraction. See [the Day 2 implementation guide](DAY2_NORMALIZATION.md) and
+[final audit report](DAY2_AUDIT_REPORT.md). The Day 1 notes below describe
+the preserved original import/dashboard functionality.
 
 A small FastAPI and SQLite backend for SIH26099. It imports material catalogues;
 AI matching and conflict detection are not implemented. Their statistics are JSON `null`.
@@ -52,7 +57,79 @@ CPSE A,000123,Steel hex bolt,Hardware,ea
 CPSE B,000045," Washer, stainless steel ",Hardware,ea
 ```
 
-## Import rules
+## Day 2 architecture and APIs
+
+The browser sends requests to FastAPI on the same server. SQLite keeps each
+original imported record and its provenance unchanged. At startup,
+`backend/migrations.py` adds any missing normalization columns in a transaction;
+it preserves existing rows, indexes and IDs. No material is merged or deleted.
+
+`normalization.py` prepares canonical text and tracks original character offsets.
+`units.py` parses explicit numbers and units using Decimal/Fraction.
+`attributes.py` applies category-specific regex rules and attaches original source
+evidence to each extracted candidate. `normalization_service.py` combines these
+steps, saves derived values, and counts persisted states. The frontend uses those
+actual results for dashboard cards, comparisons and the attribute drawer.
+
+| Method | Day 2 endpoint | Behavior |
+| --- | --- | --- |
+| POST | `/api/normalize` | Process pending records; optional JSON `reprocess`, `material_ids`, `limit`. Default batch 1,000, maximum 10,000. Explicit ID lists allow at most 1,000 IDs. Returns processed, successful, failed and warning counts. |
+| GET | `/api/normalization/stats` | Actual total, pending, successful, failed, records with warnings, warning count and outdated-version count. |
+| GET | `/api/materials/{material_id}/attributes` | Original record, canonical values, extracted candidates with units/evidence, warnings, version and timestamp. |
+| GET | `/api/materials?include_normalization=true` | Opt into lightweight derived summaries. The default Day 1 nine-field response stays unchanged. |
+
+Derived fields are `normalized_description`, `normalized_category`,
+`normalized_uom`, `extracted_attributes` (JSON), `normalization_status`,
+`normalization_warnings` (JSON), `normalized_at` and `normalization_version`.
+Repeated pending processing is a no-op. Explicit reprocessing updates derived
+fields and the operational timestamp, without inserting new material rows.
+Rule version **2.0.1** includes the final audit fixes. Older results are counted
+as outdated; use the UI's confirmed reprocess option to update them deliberately.
+
+Supported families are Fasteners (including Bolts and Nuts), Pipes, Valves,
+Bearings, Motors, Pumps and Electrical components. Rules normalize Unicode,
+whitespace, controlled punctuation, context-specific abbreviations, recognized
+category names and unambiguous UOM aliases (EA/NOS/PCS → `ea`). Unknown terms
+remain available in the original and normalized description.
+
+SS304/SS316, SCH40/SCH80 and Class 150/Class 300 stay distinct. A shared-prefix
+alternative such as `SS304/316` retains both candidates with a null selected value.
+DN/NPS are nominal designations, never measured diameters. Pressure classes are
+designations, never converted into bar/psi. Explicit supported physical units can
+be converted: length/head to mm, power to kW, voltage to V, current to A, frequency
+to Hz and flow to m3/h. SI prefix case matters. Ranges, comma notation and unclear
+rating roles are flagged rather than partially interpreted. Model numbers,
+decimals, fractions and meaningful thread punctuation are protected. Missing
+specifications stay absent/null; RPM and bearing dimensions are not inferred.
+
+See [the rule and field guide](DAY2_NORMALIZATION.md) for individual functions,
+supported attributes and unit conversions, and [the final audit](DAY2_AUDIT_REPORT.md)
+for executed checks and measured results.
+
+### Independent synthetic attribute evaluation
+
+```powershell
+.\.venv\Scripts\python.exe scripts/evaluate_attributes.py
+```
+
+This evaluates `tests/fixtures/attribute_ground_truth.json`: 40 explicitly
+synthetic, manually authored cases (20 source-catalogue cases and 20 edge cases).
+It checks 112 attribute expectations, 64 forbidden guesses, required warnings,
+source evidence and repeatability. It never reads duplicate-pair labels, calls
+AI, or modifies a database. Detailed output is saved in ignored
+`test-results/day2-audit/attribute-evaluation.json`.
+
+This fixture is a partial labelled regression benchmark, not an exhaustive
+industrial accuracy measurement. Dictionaries and notation coverage are limited;
+unsupported manufacturers, units, standards, ranges and shorthand may remain
+unextracted. A successful processing status does not mean complete or approved
+engineering specifications. Source evidence proves where text came from, not
+that every semantic interpretation is correct. There are no confidence scores.
+The app remains a local development prototype: authentication, production job
+queues and large-registry server-side search are outside scope. No Day 3 matching,
+cross-record conflict detection, merging or unified code generation is implemented.
+
+## Day 1 import rules
 
 - Required, case-sensitive headers: `source_cpse`, `source_material_code`, `description`.
   Header whitespace is removed. `category` and `uom` are optional; empty values become SQL NULL.
@@ -163,15 +240,17 @@ detection are future work.
 ## Frontend
 
 `frontend/index.html`, `frontend/style.css`, and `frontend/app.js` implement the
-dashboard, import page, and registry using HTML, CSS, and vanilla JavaScript.
+dashboard, import page, registry and Data Normalization page using HTML, CSS,
+and vanilla JavaScript. See [the Day 2 frontend guide](DAY2_FRONTEND.md).
 FastAPI serves the HTML at `/` and static assets at `/static/`, using absolute
 filesystem paths derived from the backend module. No frontend build step is needed.
 
 The browser calls relative `/api/…` URLs on the same server. On load or Refresh,
-it checks health, reads SQLite statistics, and retrieves all material pages in
-1,000-row batches. Search, CPSE/category filters, and table pagination operate
+it checks health, reads original and normalization statistics, and retrieves all material pages in
+1,000-row batches with optional normalization summaries. Search, CPSE/category
+and normalization-state filters, and table pagination operate
 on that complete in-browser list. After an import, it requests fresh data for
-both the dashboard and registry. This is suitable for the development dataset;
+the dashboard, registry and comparisons. This is suitable for the development dataset;
 larger production registries should use server-side search and filtering.
 
 File selection and drag-and-drop send a `FormData` field named `file` to
@@ -190,6 +269,13 @@ For browser verification, use `scripts/run_frontend_tests.py`, which invokes
 `scripts/verify_frontend.mjs` against its own disposable server and database.
 Avoid invoking the low-level JavaScript checker against any existing server:
 it deliberately imports test records. Backend checks use `pytest`.
+
+The full pytest suite also runs the new Day 2 browser workflow. To run that
+workflow alone with its own temporary database:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_frontend_tests.py --normalization
+```
 
 ## Synthetic sample data
 

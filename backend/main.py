@@ -6,7 +6,8 @@ import logging
 from pathlib import Path
 import sqlite3
 
-from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi import Body, FastAPI, File, HTTPException, Path as PathParameter, Query, Request, UploadFile
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse
 from fastapi.responses import FileResponse
@@ -14,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend import database
 from backend.services.importer import MAX_UPLOAD_BYTES, ImportValidationError, parse_materials
+from backend.services.normalization_service import material_attributes, normalization_stats, normalize_records
 
 
 class ImportBodyLimit:
@@ -23,11 +25,12 @@ class ImportBodyLimit:
         self.app = app
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] != "POST" or scope["path"].rstrip("/") != "/api/import":
+        path = scope.get("path", "").rstrip("/")
+        if scope["type"] != "http" or scope["method"] != "POST" or path not in ("/api/import", "/api/normalize"):
             return await self.app(scope, receive, send)
         body = bytearray()
         # Allow modest multipart headers in addition to the 5 MB file itself.
-        limit = MAX_UPLOAD_BYTES + 64 * 1024
+        limit = MAX_UPLOAD_BYTES + 64 * 1024 if path == "/api/import" else 64 * 1024
         while True:
             message = await receive()
             if message["type"] == "http.disconnect":
@@ -82,13 +85,53 @@ def health():
 
 
 @app.get("/api/materials")
-def materials(request: Request, limit: int = Query(100, ge=1, le=1000), offset: int = Query(0, ge=0)):
-    return database.list_materials(request.app.state.db_path, limit, offset)
+def materials(request: Request, limit: int = Query(100, ge=1, le=1000), offset: int = Query(0, ge=0), include_normalization: bool = False):
+    return database.list_materials(request.app.state.db_path, limit, offset, include_normalization)
 
 
 @app.get("/api/stats")
 def stats(request: Request):
     return database.get_stats(request.app.state.db_path)
+
+
+class NormalizeRequest(BaseModel):
+    """An omitted body processes at most 1,000 pending records."""
+    model_config = ConfigDict(extra="forbid")
+    reprocess: bool = Field(default=False, strict=True)
+    material_ids: list[int] | None = Field(default=None, min_length=1, max_length=1000)
+    limit: int = Field(default=1000, ge=1, le=10000, strict=True)
+
+    @field_validator("material_ids", mode="before")
+    @classmethod
+    def validate_ids(cls, value):
+        if value is not None:
+            if not isinstance(value, list) or any(type(item) is not int or item <= 0 or item > 2**63 - 1 for item in value):
+                raise ValueError("material_ids must contain positive integer IDs")
+            if len(set(value)) != len(value):
+                raise ValueError("material_ids must not contain duplicates")
+        return value
+
+
+@app.post("/api/normalize")
+def normalize(request: Request, options: NormalizeRequest | None = Body(default=None)):
+    options = options or NormalizeRequest()
+    try:
+        return normalize_records(request.app.state.db_path, **options.model_dump())
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/normalization/stats")
+def normalization_summary(request: Request):
+    return normalization_stats(request.app.state.db_path)
+
+
+@app.get("/api/materials/{material_id}/attributes")
+def attributes(request: Request, material_id: int = PathParameter(gt=0, le=2**63 - 1)):
+    result = material_attributes(request.app.state.db_path, material_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Material not found.")
+    return result
 
 
 @app.post("/api/import", status_code=201)

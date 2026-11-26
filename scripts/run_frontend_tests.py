@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    checker = "verify_normalization_frontend.mjs" if "--normalization" in sys.argv[1:] else "verify_frontend.mjs"
     node = os.environ.get("MATRIQ_NODE_PATH") or shutil.which("node")
     if not node:
         # Codex's bundled runtime may be present without Node on the user's PATH.
@@ -33,7 +34,7 @@ def main():
         test_dir = Path(temporary)
         environment = os.environ.copy()
         environment["MATRIQ_DB_PATH"] = str(test_dir / "browser-test.db")
-        environment["MATRIQ_TEST_OUTPUT"] = str(test_dir)
+        environment["MATRIQ_TEST_OUTPUT"] = str(Path(os.environ["MATRIQ_BROWSER_ARTIFACTS"]).resolve()) if os.environ.get("MATRIQ_BROWSER_ARTIFACTS") else str(test_dir)
         os.environ["MATRIQ_DB_PATH"] = environment["MATRIQ_DB_PATH"]
         sys.path.insert(0, str(ROOT))
         # Keep ownership of the listening socket and server thread. Windows venv
@@ -62,7 +63,7 @@ def main():
                     assert (test_dir / "browser-test.db").is_file()
                     assert connection.get(base + "/api/stats").json()["total_materials"] == 0
                 result = subprocess.run(
-                    [node, str(ROOT / "scripts" / "verify_frontend.mjs"), base],
+                    [node, str(ROOT / "scripts" / checker), base],
                     cwd=ROOT, env=environment, timeout=150,
                 )
                 return result.returncode

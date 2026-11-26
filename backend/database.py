@@ -1,9 +1,16 @@
 """Small SQLite helpers; each operation owns and closes its connection."""
 
 import os
+import json
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
+
+from backend.migrations import migrate_normalization
+
+# Keep the Day 1 JSON contract stable, even when the table acquires new columns.
+ORIGINAL_COLUMNS = ("id", "source_cpse", "source_material_code", "description", "category", "uom",
+                    "source_filename", "imported_at", "status")
 
 
 def get_db_path() -> Path:
@@ -26,6 +33,8 @@ def connect(db_path: Path):
 def initialize(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with connect(db_path) as connection:
+        # Serialize schema changes; SQLite DDL participates in this transaction.
+        connection.execute("BEGIN IMMEDIATE")
         connection.execute("""
             CREATE TABLE IF NOT EXISTS materials (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,6 +48,7 @@ def initialize(db_path: Path) -> None:
                 status TEXT NOT NULL DEFAULT 'imported'
             )
         """)
+        migrate_normalization(connection)
 
 
 def insert_materials(db_path: Path, records: list[dict], filename: str, timestamp: str) -> None:
@@ -56,11 +66,19 @@ def insert_materials(db_path: Path, records: list[dict], filename: str, timestam
         ])
 
 
-def list_materials(db_path: Path, limit: int, offset: int) -> list[dict]:
+def list_materials(db_path: Path, limit: int, offset: int, include_normalization: bool = False) -> list[dict]:
+    columns = list(ORIGINAL_COLUMNS)
+    if include_normalization:
+        columns += ["normalized_description", "normalized_category", "normalized_uom", "normalization_status",
+                    "normalization_warnings", "normalized_at", "normalization_version"]
     with connect(db_path) as connection:
-        return [dict(row) for row in connection.execute(
-            "SELECT * FROM materials ORDER BY id LIMIT ? OFFSET ?", (limit, offset)
+        records = [dict(row) for row in connection.execute(
+            f"SELECT {', '.join(columns)} FROM materials ORDER BY id LIMIT ? OFFSET ?", (limit, offset)
         )]
+    if include_normalization:
+        for row in records:
+            row["normalization_warnings"] = json.loads(row["normalization_warnings"])
+    return records
 
 
 def get_stats(db_path: Path) -> dict:
