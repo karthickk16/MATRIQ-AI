@@ -1,0 +1,20 @@
+{
+  "project": "MATRIQ AI Day 1",
+  "synthetic": true,
+  "provenance": "Authored demonstration and software-test fixtures. No records originate from actual CPSEs, suppliers or procurement systems.",
+  "fictional_sources": ["CPSE-A", "CPSE-B", "CPSE-C", "CPSE-D", "CPSE-E"],
+  "datasets": [
+    {"file": "sample_materials.csv", "records": 100, "kind": "material_catalogue", "synthetic": true},
+    {"file": "sample_materials.xlsx", "records": 100, "kind": "same_material_catalogue", "synthetic": true},
+    {"file": "test_materials.csv", "records": 2, "kind": "material_smoke_test", "synthetic": true},
+    {"file": "ground_truth_pairs.csv", "records": 32, "kind": "authored_evaluation_pairs", "synthetic": true}
+  ],
+  "ground_truth": {
+    "origin": "synthetic_author_design_not_ai_prediction",
+    "equivalent_pairs": 16,
+    "conflicting_pairs": 16,
+    "unlisted_pairs": "unlabelled",
+    "engineering_approval": false
+  },
+  "scope": "This provenance describes shipped fixtures only. Synthetic Data Mode does not certify the provenance of arbitrary uploads or existing SQLite records."
+}

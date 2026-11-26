@@ -183,6 +183,7 @@ def test_database_error_during_api_import_rolls_back_all_new_rows(client, db_pat
             BEGIN SELECT RAISE(ABORT, 'simulated test database failure'); END;""")
     response = upload(client, catalogue("csv", [["A", "0002", "Would insert", "Bolts", "ea"], ["A", "FAIL", "Fails", "Bolts", "ea"]]), "rollback.csv")
     assert response.status_code == 500
+    assert response.json() == {"detail": "A database error occurred. Please try again."}
     assert "simulated test database failure" not in response.text
     assert client.get("/api/materials").json() == before
 

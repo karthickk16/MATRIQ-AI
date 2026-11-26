@@ -4,8 +4,24 @@ venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.tox/
+.nox/
 .coverage
+.coverage.*
+coverage.xml
 test-results/
+playwright-report/
+blob-report/
+screenshots/
+outputs/
+*.screenshot.png
+.frontend-*.png
+.sample_preview.png
+*.inspect.ndjson
+*.log
 htmlcov/
 build/
 dist/
@@ -21,6 +37,7 @@ data/*
 !data/sample_materials.xlsx
 !data/ground_truth_pairs.csv
 !data/README.md
+!data/DATASET_METADATA.json
 node_modules/
 *.db
 *.db-*
@@ -28,6 +45,18 @@ node_modules/
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+
+# Private credentials and key material
+.aws/
+.ssh/
+secrets/
+.secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
 
 # Editor and OS files
 .vscode/

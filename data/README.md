@@ -13,6 +13,11 @@ challenges; they are not procurement specifications or interchangeability approv
 - `ground_truth_pairs.csv`: 32 explicitly authored pairs (16 equivalent and 16
   conflicting), covering all eight material categories. These are **test labels,
   not AI predictions**. There are no confidence scores or model results.
+- `test_materials.csv`: two synthetic smoke-test rows from fictional CPSE-A and
+  CPSE-B. These user-supplied demonstration rows are not real CPSE records.
+- `DATASET_METADATA.json`: machine-readable provenance, record counts and label
+  semantics for all four shipped dataset files. Keep this metadata and guide
+  alongside CSV/XLSX copies; CSV headers are left import-compatible.
 
 Each source has 20 records. The 20 families contain bolts (3), nuts (2), bearings
 (2), pipes (3), valves (3), pumps (2), motors (2), and electrical components (3).

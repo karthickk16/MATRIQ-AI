@@ -2,7 +2,9 @@
 
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+import logging
 from pathlib import Path
+import sqlite3
 
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from starlette.concurrency import run_in_threadpool
@@ -60,6 +62,13 @@ app = FastAPI(title="MATRIQ AI — Day 1", lifespan=lifespan)
 app.add_middleware(ImportBodyLimit)
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+
+@app.exception_handler(sqlite3.Error)
+async def database_error_handler(request: Request, exc: sqlite3.Error):
+    # Keep API errors readable by the frontend without exposing SQL or file paths.
+    logging.getLogger(__name__).error("SQLite operation failed", exc_info=exc)
+    return JSONResponse(status_code=500, content={"detail": "A database error occurred. Please try again."})
 
 
 @app.get("/", response_class=FileResponse)

@@ -83,6 +83,8 @@ CPSE B,000045," Washer, stainless steel ",Hardware,ea
 Invalid/empty files return 400, unsupported extensions 415, size/row limits 413,
 and missing upload fields or invalid query parameters 422. Errors use FastAPI's
 `{"detail": ...}` response shape. A successful import appends to existing data.
+Unexpected SQLite errors return HTTP 500 with a generic JSON `detail` message;
+SQL statements and database paths are not included in that API response.
 
 ## How the code fits together
 
@@ -196,3 +198,9 @@ it deliberately imports test records. Backend checks use `pytest`.
 [the dataset guide](data/README.md) for deliberate variants, unit conventions,
 and the separate authored ground-truth pairs. These fixtures contain no real CPSE
 data and their labels are not AI predictions.
+
+The two-row `data/test_materials.csv` is also synthetic. Machine-readable provenance
+for every shipped fixture is in `data/DATASET_METADATA.json`.
+
+See [the final Day 1 audit and completion report](DAY1_COMPLETION_REPORT.md) for
+verified behavior, architecture, Git hygiene, executed checks, and remaining limits.
