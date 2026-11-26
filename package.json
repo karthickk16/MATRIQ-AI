@@ -1,0 +1,8 @@
+{
+  "name": "matriq-ai-browser-checks",
+  "private": true,
+  "description": "Optional browser verification only; the frontend requires no build step",
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

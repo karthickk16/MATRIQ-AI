@@ -1,0 +1,33 @@
+pair_id,left_source_cpse,left_source_material_code,right_source_cpse,right_source_material_code,authored_label,reason,category,label_origin
+PAIR-001,CPSE-A,000001,CPSE-B,000001,equivalent,Same authored item specifications; abbreviation and unit-alias normalization required,Bolts,synthetic_author_design_not_ai_prediction
+PAIR-002,CPSE-A,000001,CPSE-D,000001,conflicting,Stainless steel grade SS304 versus SS316,Bolts,synthetic_author_design_not_ai_prediction
+PAIR-003,CPSE-A,000001,CPSE-C,000001,equivalent,"Same authored item specifications; case, spacing, punctuation and UOM normalization required",Bolts,synthetic_author_design_not_ai_prediction
+PAIR-004,CPSE-A,000001,CPSE-E,000001,conflicting,Bolt length 50 mm versus 60 mm,Bolts,synthetic_author_design_not_ai_prediction
+PAIR-005,CPSE-A,000004,CPSE-B,000004,equivalent,Same authored item specifications; abbreviation and unit-alias normalization required,Nuts,synthetic_author_design_not_ai_prediction
+PAIR-006,CPSE-A,000004,CPSE-D,000004,conflicting,Stainless steel grade SS304 versus SS316,Nuts,synthetic_author_design_not_ai_prediction
+PAIR-007,CPSE-A,000004,CPSE-C,000004,equivalent,"Same authored item specifications; case, spacing, punctuation and UOM normalization required",Nuts,synthetic_author_design_not_ai_prediction
+PAIR-008,CPSE-A,000004,CPSE-E,000004,conflicting,Thread pitch 1.75 mm versus 1.25 mm,Nuts,synthetic_author_design_not_ai_prediction
+PAIR-009,CPSE-A,000006,CPSE-B,000006,equivalent,Same authored item specifications; abbreviation and unit-alias normalization required,Bearings,synthetic_author_design_not_ai_prediction
+PAIR-010,CPSE-A,000006,CPSE-D,000006,conflicting,Seal type 2RS versus metal shields ZZ,Bearings,synthetic_author_design_not_ai_prediction
+PAIR-011,CPSE-A,000006,CPSE-C,000006,equivalent,"Same authored item specifications; case, spacing, punctuation and UOM normalization required",Bearings,synthetic_author_design_not_ai_prediction
+PAIR-012,CPSE-A,000006,CPSE-E,000006,conflicting,Internal clearance C3 versus CN,Bearings,synthetic_author_design_not_ai_prediction
+PAIR-013,CPSE-A,000008,CPSE-B,000008,equivalent,Same authored item specifications; abbreviation and unit-alias normalization required,Pipes,synthetic_author_design_not_ai_prediction
+PAIR-014,CPSE-A,000008,CPSE-D,000008,conflicting,Pipe wall schedule SCH40 versus SCH80,Pipes,synthetic_author_design_not_ai_prediction
+PAIR-015,CPSE-A,000008,CPSE-C,000008,equivalent,"Same authored item specifications; case, spacing, punctuation and UOM normalization required",Pipes,synthetic_author_design_not_ai_prediction
+PAIR-016,CPSE-A,000008,CPSE-E,000008,conflicting,Nominal pipe size NPS 2 versus NPS 3,Pipes,synthetic_author_design_not_ai_prediction
+PAIR-017,CPSE-A,000011,CPSE-B,000011,equivalent,Same authored item specifications; abbreviation and unit-alias normalization required,Valves,synthetic_author_design_not_ai_prediction
+PAIR-018,CPSE-A,000011,CPSE-D,000011,conflicting,Nominal pressure rating PN16 versus PN40,Valves,synthetic_author_design_not_ai_prediction
+PAIR-019,CPSE-A,000011,CPSE-C,000011,equivalent,"Same authored item specifications; case, spacing, punctuation and UOM normalization required",Valves,synthetic_author_design_not_ai_prediction
+PAIR-020,CPSE-A,000011,CPSE-E,000011,conflicting,Stainless steel grade SS304 versus SS316,Valves,synthetic_author_design_not_ai_prediction
+PAIR-021,CPSE-A,000014,CPSE-B,000014,equivalent,Same authored item specifications; abbreviation and unit-alias normalization required,Pumps,synthetic_author_design_not_ai_prediction
+PAIR-022,CPSE-A,000014,CPSE-D,000014,conflicting,Wetted material SS304 versus SS316,Pumps,synthetic_author_design_not_ai_prediction
+PAIR-023,CPSE-A,000014,CPSE-C,000014,equivalent,"Same authored item specifications; case, spacing, punctuation and UOM normalization required",Pumps,synthetic_author_design_not_ai_prediction
+PAIR-024,CPSE-A,000014,CPSE-E,000014,conflicting,Rated head 20 m versus 30 m,Pumps,synthetic_author_design_not_ai_prediction
+PAIR-025,CPSE-A,000016,CPSE-B,000016,equivalent,Same authored item specifications; abbreviation and unit-alias normalization required,Motors,synthetic_author_design_not_ai_prediction
+PAIR-026,CPSE-A,000016,CPSE-D,000016,conflicting,Pole count 4 versus 2,Motors,synthetic_author_design_not_ai_prediction
+PAIR-027,CPSE-A,000016,CPSE-C,000016,equivalent,"Same authored item specifications; case, spacing, punctuation and UOM normalization required",Motors,synthetic_author_design_not_ai_prediction
+PAIR-028,CPSE-A,000016,CPSE-E,000016,conflicting,Rated voltage 415 V versus 690 V,Motors,synthetic_author_design_not_ai_prediction
+PAIR-029,CPSE-A,000019,CPSE-B,000019,equivalent,Same authored item specifications; abbreviation and unit-alias normalization required,Electrical components,synthetic_author_design_not_ai_prediction
+PAIR-030,CPSE-A,000019,CPSE-D,000019,conflicting,Breaking capacity 10 kA versus 6 kA,Electrical components,synthetic_author_design_not_ai_prediction
+PAIR-031,CPSE-A,000019,CPSE-C,000019,equivalent,"Same authored item specifications; case, spacing, punctuation and UOM normalization required",Electrical components,synthetic_author_design_not_ai_prediction
+PAIR-032,CPSE-A,000019,CPSE-E,000019,conflicting,Trip curve C versus D,Electrical components,synthetic_author_design_not_ai_prediction

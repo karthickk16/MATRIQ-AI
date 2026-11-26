@@ -1,0 +1,36 @@
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+test-results/
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local configuration and SQLite data (including transaction sidecars)
+.env
+.env.*
+!.env.example
+data/*
+!data/sample_materials.csv
+!data/test_materials.csv
+!data/sample_materials.xlsx
+!data/ground_truth_pairs.csv
+!data/README.md
+node_modules/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

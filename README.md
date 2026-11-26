@@ -1,0 +1,198 @@
+# MATRIQ AI — Day 1 backend
+
+A small FastAPI and SQLite backend for SIH26099. It imports material catalogues;
+AI matching and conflict detection are not implemented. Their statistics are JSON `null`.
+
+## Run in VS Code (PowerShell)
+
+Run these commands from the project root. If `.venv` already exists, skip its creation.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
+```
+
+Open <http://127.0.0.1:8000> for the dashboard, or
+<http://127.0.0.1:8000/docs> to try the APIs interactively. Stop with Ctrl+C.
+SQLite is included with Python; no separate database server is needed.
+
+The default database is `data/matriq.db`, relative to your working directory.
+FastAPI's lifespan hook creates its directory and table at startup.
+To use another file, set this **before** starting Uvicorn:
+
+```powershell
+$env:MATRIQ_DB_PATH = "C:\path\to\matriq.db"
+```
+
+Use a file path, not SQLite's special `:memory:` name. Database files, Python caches,
+virtual environments, and local secrets are ignored by Git.
+
+## APIs
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/` | Responsive HTML dashboard (health JSON remains at `/api/health`). |
+| GET | `/api/health` | `{"status":"ok"}` |
+| GET | `/api/materials?limit=100&offset=0` | Array of materials, ordered by ID. Limit: 1–1,000; offset: zero or greater. |
+| GET | `/api/stats` | SQLite counts: `total_materials`, `total_cpses`, `by_category`, plus `ai_matches: null`, `conflicts: null`. |
+| POST | `/api/import` | Multipart field named `file`; returns HTTP 201 with `imported_count`, `source_filename`, `imported_at`. |
+
+Example upload (PowerShell uses `curl.exe` to avoid its `curl` alias):
+
+```powershell
+curl.exe -F "file=@materials.csv" http://127.0.0.1:8000/api/import
+```
+
+Example UTF-8 CSV:
+
+```csv
+source_cpse,source_material_code,description,category,uom
+CPSE A,000123,Steel hex bolt,Hardware,ea
+CPSE B,000045," Washer, stainless steel ",Hardware,ea
+```
+
+## Import rules
+
+- Required, case-sensitive headers: `source_cpse`, `source_material_code`, `description`.
+  Header whitespace is removed. `category` and `uom` are optional; empty values become SQL NULL.
+  Other columns are accepted but not stored. Duplicate or empty headers are rejected.
+- Every data row must have all required values. Descriptions and codes retain their
+  original text, including surrounding spaces and leading zeros. Nothing is deduplicated.
+  CSV values are never inferred as numbers or missing-value markers such as `NA`.
+- CSV must be UTF-8 (a BOM is accepted), comma-separated, and properly quoted. Every
+  CSV row must match its header width. Empty data rows are rejected.
+- XLSX must contain exactly one worksheet, with headers on its first row. Text cells
+  preserve codes exactly. Numeric cells using a simple zero format such as `00000`
+  preserve that displayed padding. For all other material codes, use Excel **Text**
+  cells: zeros or digits already lost by Excel cannot be reconstructed. Formula,
+  error, date, and boolean cells are rejected; paste plain values first.
+- Maximum file size: 5 MiB (5 × 1,024 × 1,024 bytes). Maximum: 10,000 data rows and
+  100 columns. XLSX blank row positions count toward the row limit.
+  The entire multipart request is capped at 5 MiB plus 64 KiB for headers/fields,
+  even without a Content-Length header.
+- XLSX archives are checked before loading: at most 1,000 entries and 50 MiB total
+  decompressed data. Actual decompressed bytes are checked, duplicate archive entries
+  and XML entity declarations are rejected, and worksheets are read in streaming mode.
+- The entire file is validated before insertion. An error rejects the whole import;
+  errors identify spreadsheet row numbers (up to 20 reported errors). SQL parameters
+  keep user data separate from SQL instructions. One transaction commits all rows or none.
+- Each stored row includes an auto-generated ID, source filename (without directories),
+  UTC import timestamp, and `status="imported"`. Duplicates remain separate rows.
+
+Invalid/empty files return 400, unsupported extensions 415, size/row limits 413,
+and missing upload fields or invalid query parameters 422. Errors use FastAPI's
+`{"detail": ...}` response shape. A successful import appends to existing data.
+
+## How the code fits together
+
+- `backend/main.py` defines the APIs, bounds request bodies, initializes the database
+  through lifespan, and runs blocking import work in a thread pool.
+- `backend/services/importer.py` checks archive safety, reads CSV with Python's CSV
+  parser and XLSX with openpyxl, validates every row, and builds a Pandas table without
+  type inference. Only validated records reach the database.
+- `backend/database.py` owns the schema, parameterized inserts, pagination queries,
+  and statistics. Every connection closes after use; transactions handle rollback.
+- `tests/test_api.py` covers API contracts, validation, persistence across app
+  lifespans, real SQLite statistics, API-level rollback, frontend compatibility,
+  and a real-browser integration check.
+- `tests/test_backend.py` retains the original import, archive-safety, and boundary tests.
+
+## Verification
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m compileall -q backend tests
+.\.venv\Scripts\python.exe -m pip check
+```
+
+Tests cover CSV/XLSX imports, preservation, duplicates, SQL-like text, pagination,
+statistics, malformed files, missing values, atomic rejection and database rollback,
+file/row limits, sparse Excel columns, formulas, decompression limits, and XML entities.
+
+Every API test sets `MATRIQ_DB_PATH` to a pytest temporary directory. The browser
+runner also owns a fresh temporary SQLite file and a random loopback port; it
+starts and stops its own server. Neither test path imports into `data/matriq.db`
+or uses the running application server. Persistence checks reuse only their own
+temporary file across two application lifespans. A trigger-induced database
+failure verifies that even a partially executed import rolls back completely.
+
+The full suite includes the browser check automatically. For a fresh test
+installation, install Node.js 20+ and Google Chrome, then run these commands from
+the project root (PowerShell):
+
+```powershell
+npm install
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+`package.json` pins the Playwright test dependency. No JavaScript build step
+is needed to run the application. If Node is installed outside PATH, set
+`MATRIQ_NODE_PATH` to the full path of `node.exe` before running pytest.
+The runner also detects the bundled Codex Node runtime when available.
+To run the isolated browser checks alone:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/run_frontend_tests.py
+```
+
+To deliberately run only the Python/API checks:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v -k "not real_browser"
+```
+
+Browser checks exercise real CSV/XLSX imports, upload validation, drag-and-drop,
+safe rendering of an uploaded HTML payload, search beyond the first 1,000 rows,
+pagination and filters, null-category handling, planned-feature pages, mobile
+navigation, connection failure/recovery, Swagger and OpenAPI. The upload payload
+must appear as literal text with no inserted HTML element or executed handler.
+The tests do not assert that production AI features exist.
+
+`requirements.txt` includes `httpx2`, the installed Starlette TestClient's preferred
+client, so the deprecated `httpx` fallback is not used. The older `httpx` dependency
+is retained for the browser runner's HTTP readiness probes.
+Browser coverage targets headless Google Chrome; other browser engines and
+assistive-technology behavior are not exhaustively tested.
+
+This is a local development backend. Authentication, AI matching, and conflict
+detection are future work.
+
+## Frontend
+
+`frontend/index.html`, `frontend/style.css`, and `frontend/app.js` implement the
+dashboard, import page, and registry using HTML, CSS, and vanilla JavaScript.
+FastAPI serves the HTML at `/` and static assets at `/static/`, using absolute
+filesystem paths derived from the backend module. No frontend build step is needed.
+
+The browser calls relative `/api/…` URLs on the same server. On load or Refresh,
+it checks health, reads SQLite statistics, and retrieves all material pages in
+1,000-row batches. Search, CPSE/category filters, and table pagination operate
+on that complete in-browser list. After an import, it requests fresh data for
+both the dashboard and registry. This is suitable for the development dataset;
+larger production registries should use server-side search and filtering.
+
+File selection and drag-and-drop send a `FormData` field named `file` to
+`POST /api/import`. Client checks provide quick file feedback; backend validation
+remains authoritative. Reported success counts come from the server. Imported
+values are rendered using `textContent`, including descriptions and filenames.
+Connection failures show errors rather than fabricated or stale metrics.
+
+AI Matching, Conflict Detection, Approval Queue, and Analytics & Reports have
+explicit planned-feature pages. AI cards show **Not analyzed**. The **Synthetic
+Data Mode** label marks this development workspace; it does not verify uploaded
+data provenance. Inter loads from Google Fonts when available, with local system
+font fallbacks. Icons are inline SVG with no external icon dependency.
+
+For browser verification, use `scripts/run_frontend_tests.py`, which invokes
+`scripts/verify_frontend.mjs` against its own disposable server and database.
+Avoid invoking the low-level JavaScript checker against any existing server:
+it deliberately imports test records. Backend checks use `pytest`.
+
+## Synthetic sample data
+
+`data/sample_materials.csv` and `data/sample_materials.xlsx` contain the same
+100 synthetic records from fictional CPSE-A through CPSE-E. See
+[the dataset guide](data/README.md) for deliberate variants, unit conventions,
+and the separate authored ground-truth pairs. These fixtures contain no real CPSE
+data and their labels are not AI predictions.

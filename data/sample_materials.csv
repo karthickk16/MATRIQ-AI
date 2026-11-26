@@ -1,0 +1,101 @@
+source_cpse,source_material_code,description,category,uom
+CPSE-A,000001,Hex bolt M12 x 50 mm SS304 full thread,Bolts,ea
+CPSE-B,000001,HEX BLT M12X50 SS 304 FULL THD,Bolts,PCS
+CPSE-C,000001,  hex bolt  m12 x 50 MM / ss304 / full-thread  ,Bolts,Nos.
+CPSE-D,000001,Hex bolt M12 x 50 mm SS316 full thread,Bolts,EA
+CPSE-E,000001,Hex bolt M12 x 60 mm SS304 full thread,Bolts,piece
+CPSE-A,000002,Hex bolt M16 x 80 mm carbon steel grade 8.8 zinc plated,Bolts,ea
+CPSE-B,000002,HEX BLT M16X80 CS GR8.8 ZN PLTD,Bolts,PCS
+CPSE-C,000002,hex-bolt; M16 x 80mm; carbon steel; 8.8; zinc plated,Bolts,Nos.
+CPSE-D,000002,Hex bolt M16 x 80 mm carbon steel grade 10.9 zinc plated,Bolts,EA
+CPSE-E,000002,Hex bolt M16 x 100 mm carbon steel grade 8.8 zinc plated,Bolts,piece
+CPSE-A,000003,Socket head cap screw M8 x 30 mm SS304,Bolts,ea
+CPSE-B,000003,SHCS M8X30 SS 304,Bolts,PCS
+CPSE-C,000003,socket head cap screw / m8 x 30mm / ss304,Bolts,Nos.
+CPSE-D,000003,Socket head cap screw M8 x 30 mm SS316,Bolts,EA
+CPSE-E,000003,Socket head cap screw M8 x 40 mm SS304,Bolts,piece
+CPSE-A,000004,Hex nut M12 SS304 pitch 1.75 mm,Nuts,ea
+CPSE-B,000004,HEX NUT M12 SS 304 P1.75,Nuts,PCS
+CPSE-C,000004,  hex NUT; m12; ss304; pitch=1.75mm  ,Nuts,Nos.
+CPSE-D,000004,Hex nut M12 SS316 pitch 1.75 mm,Nuts,EA
+CPSE-E,000004,Hex nut M12 SS304 pitch 1.25 mm,Nuts,piece
+CPSE-A,000005,Hex nut M16 carbon steel class 8 pitch 2 mm zinc plated,Nuts,ea
+CPSE-B,000005,HEX NUT M16 CS CL8 P2 ZN PLTD,Nuts,PCS
+CPSE-C,000005,hex nut / M16 / carbon steel / class 8 / pitch 2mm / zinc plated,Nuts,Nos.
+CPSE-D,000005,Hex nut M16 carbon steel class 10 pitch 2 mm zinc plated,Nuts,EA
+CPSE-E,000005,Hex nut M16 carbon steel class 8 pitch 1.5 mm zinc plated,Nuts,piece
+CPSE-A,000006,Deep groove ball bearing 6205 2RS C3 25 x 52 x 15 mm,Bearings,ea
+CPSE-B,000006,DGBB 6205-2RS C3 25X52X15MM,Bearings,PCS
+CPSE-C,000006,deep-groove ball bearing; 6205 2RS; c3; 25 x 52 x 15 mm,Bearings,Nos.
+CPSE-D,000006,Deep groove ball bearing 6205 ZZ C3 25 x 52 x 15 mm,Bearings,EA
+CPSE-E,000006,Deep groove ball bearing 6205 2RS CN 25 x 52 x 15 mm,Bearings,piece
+CPSE-A,000007,Deep groove ball bearing 6206 ZZ CN 30 x 62 x 16 mm,Bearings,ea
+CPSE-B,000007,DGBB 6206-ZZ CN 30X62X16MM,Bearings,PCS
+CPSE-C,000007,DEEP GROOVE BALL BEARING / 6206 ZZ / CN / 30x62x16 mm,Bearings,Nos.
+CPSE-D,000007,Deep groove ball bearing 6206 2RS CN 30 x 62 x 16 mm,Bearings,EA
+CPSE-E,000007,Deep groove ball bearing 6206 ZZ C3 30 x 62 x 16 mm,Bearings,piece
+CPSE-A,000008,Seamless pipe carbon steel ASTM A106 Gr B NPS 2 SCH40 plain ends,Pipes,m
+CPSE-B,000008,SMLS PIPE CS A106 GR.B 2IN SCH 40 PE,Pipes,metre
+CPSE-C,000008,seamless PIPE; carbon steel; ASTM A106 grade B; NPS2; sch40; plain ends,Pipes,MM
+CPSE-D,000008,Seamless pipe carbon steel ASTM A106 Gr B NPS 2 SCH80 plain ends,Pipes,M
+CPSE-E,000008,Seamless pipe carbon steel ASTM A106 Gr B NPS 3 SCH40 plain ends,Pipes,meter
+CPSE-A,000009,Seamless pipe SS304 ASTM A312 TP304 NPS 1 SCH40S plain ends,Pipes,m
+CPSE-B,000009,SMLS PIPE SS 304 A312 TP304 1IN SCH40S PE,Pipes,metre
+CPSE-C,000009,seamless pipe / ss304 / ASTM A312 TP304 / NPS1 / sch 40s / plain ends,Pipes,MM
+CPSE-D,000009,Seamless pipe SS316 ASTM A312 TP316 NPS 1 SCH40S plain ends,Pipes,M
+CPSE-E,000009,Seamless pipe SS304 ASTM A312 TP304 NPS 1 SCH80S plain ends,Pipes,meter
+CPSE-A,000010,ERW pipe carbon steel ASTM A53 Gr B NPS 4 SCH40 plain ends,Pipes,m
+CPSE-B,000010,ERW PIPE CS A53 GR.B 4IN SCH 40 PE,Pipes,metre
+CPSE-C,000010,erw pipe; carbon steel; ASTM A53 grade B; NPS4; sch40; plain ends,Pipes,MM
+CPSE-D,000010,ERW pipe carbon steel ASTM A53 Gr B NPS 4 SCH80 plain ends,Pipes,M
+CPSE-E,000010,ERW pipe carbon steel ASTM A53 Gr B NPS 6 SCH40 plain ends,Pipes,meter
+CPSE-A,000011,Ball valve SS304 DN25 PN16 full bore threaded BSP female ends,Valves,ea
+CPSE-B,000011,BALL VLV SS 304 DN25 PN 16 FB BSP-F,Valves,PCS
+CPSE-C,000011,ball valve / ss304 / dn25 / pn16 / full-bore / BSP female threaded ends,Valves,Nos.
+CPSE-D,000011,Ball valve SS304 DN25 PN40 full bore threaded BSP female ends,Valves,EA
+CPSE-E,000011,Ball valve SS316 DN25 PN16 full bore threaded BSP female ends,Valves,piece
+CPSE-A,000012,Gate valve cast steel DN50 ASME Class 150 flanged RF ends,Valves,ea
+CPSE-B,000012,GATE VLV CAST STL DN50 CL150 FLGD RF,Valves,PCS
+CPSE-C,000012,gate-valve; cast steel; dn50; ASME class 150; flanged raised-face ends,Valves,Nos.
+CPSE-D,000012,Gate valve cast steel DN50 ASME Class 300 flanged RF ends,Valves,EA
+CPSE-E,000012,Gate valve cast steel DN80 ASME Class 150 flanged RF ends,Valves,piece
+CPSE-A,000013,Swing check valve SS316 DN40 PN16 flanged RF ends,Valves,ea
+CPSE-B,000013,SWING CHK VLV SS 316 DN40 PN16 FLGD RF,Valves,PCS
+CPSE-C,000013,swing check VALVE / ss316 / DN40 / PN 16 / flanged raised-face ends,Valves,Nos.
+CPSE-D,000013,Swing check valve SS316 DN40 PN25 flanged RF ends,Valves,EA
+CPSE-E,000013,Swing check valve SS304 DN40 PN16 flanged RF ends,Valves,piece
+CPSE-A,000014,Centrifugal pump SS304 wetted parts flow 10 m3/h head 20 m bare shaft,Pumps,ea
+CPSE-B,000014,CENT PUMP SS 304 WETTED Q10 M3/HR H20M BARE SHAFT,Pumps,PCS
+CPSE-C,000014,centrifugal PUMP; ss304 wetted parts; 10 m3/h; 20m head; bare-shaft,Pumps,Nos.
+CPSE-D,000014,Centrifugal pump SS316 wetted parts flow 10 m3/h head 20 m bare shaft,Pumps,EA
+CPSE-E,000014,Centrifugal pump SS304 wetted parts flow 10 m3/h head 30 m bare shaft,Pumps,piece
+CPSE-A,000015,External gear pump cast iron flow 5 m3/h differential pressure 6 bar bare shaft,Pumps,ea
+CPSE-B,000015,EXT GEAR PUMP CI Q5 M3/HR DP6BAR BARE SHAFT,Pumps,PCS
+CPSE-C,000015,external gear pump / cast iron / flow 5m3/h / differential pressure 6bar / bare shaft,Pumps,Nos.
+CPSE-D,000015,External gear pump cast iron flow 5 m3/h differential pressure 10 bar bare shaft,Pumps,EA
+CPSE-E,000015,External gear pump cast iron flow 8 m3/h differential pressure 6 bar bare shaft,Pumps,piece
+CPSE-A,000016,Induction motor 7.5 kW 415 V 50 Hz 3 phase 4 pole IE3 B3 IP55,Motors,ea
+CPSE-B,000016,IND MTR 7.5KW 415V 50HZ 3PH 4P IE3 B3 IP55,Motors,PCS
+CPSE-C,000016,induction MOTOR / 7.5 kW / 415v / 50 Hz / 3-phase / 4-pole / IE3 / B3 / IP55,Motors,Nos.
+CPSE-D,000016,Induction motor 7.5 kW 415 V 50 Hz 3 phase 2 pole IE3 B3 IP55,Motors,EA
+CPSE-E,000016,Induction motor 7.5 kW 690 V 50 Hz 3 phase 4 pole IE3 B3 IP55,Motors,piece
+CPSE-A,000017,Induction motor 15 kW 415 V 50 Hz 3 phase 4 pole IE3 B5 IP55,Motors,ea
+CPSE-B,000017,IND MTR 15KW 415V 50HZ 3PH 4P IE3 B5 IP55,Motors,PCS
+CPSE-C,000017,induction motor; 15 kW; 415 V; 50Hz; 3ph; 4pole; IE3; B5; IP55,Motors,Nos.
+CPSE-D,000017,Induction motor 15 kW 415 V 50 Hz 3 phase 4 pole IE2 B5 IP55,Motors,EA
+CPSE-E,000017,Induction motor 15 kW 415 V 50 Hz 3 phase 4 pole IE3 B3 IP55,Motors,piece
+CPSE-A,000018,Power cable copper 4 core x 2.5 mm2 XLPE insulated unarmoured 1.1 kV,Electrical components,m
+CPSE-B,000018,PWR CBL CU 4C X 2.5 SQMM XLPE UNARMD 1.1KV,Electrical components,metre
+CPSE-C,000018,power cable / copper / 4-core x 2.5 mm2 / XLPE / unarmoured / 1.1kV,Electrical components,MM
+CPSE-D,000018,Power cable copper 4 core x 4 mm2 XLPE insulated unarmoured 1.1 kV,Electrical components,M
+CPSE-E,000018,Power cable aluminium 4 core x 2.5 mm2 XLPE insulated unarmoured 1.1 kV,Electrical components,meter
+CPSE-A,000019,MCB miniature circuit breaker 32 A 3 pole C curve 10 kA 415 V AC,Electrical components,ea
+CPSE-B,000019,MCB 32A 3P C-CURVE 10KA 415VAC,Electrical components,PCS
+CPSE-C,000019,miniature circuit breaker / 32 A / 3-pole / curve C / 10kA / 415 V AC,Electrical components,Nos.
+CPSE-D,000019,MCB miniature circuit breaker 32 A 3 pole C curve 6 kA 415 V AC,Electrical components,EA
+CPSE-E,000019,MCB miniature circuit breaker 32 A 3 pole D curve 10 kA 415 V AC,Electrical components,piece
+CPSE-A,000020,Contactor AC3 18 A 3 pole coil 230 V AC 50 Hz,Electrical components,ea
+CPSE-B,000020,CNTR AC-3 18A 3P COIL230VAC 50HZ,Electrical components,PCS
+CPSE-C,000020,contactor / AC3 / 18 A / 3-pole / coil 230v AC / 50 Hz,Electrical components,Nos.
+CPSE-D,000020,Contactor AC3 18 A 3 pole coil 24 V DC,Electrical components,EA
+CPSE-E,000020,Contactor AC3 25 A 3 pole coil 230 V AC 50 Hz,Electrical components,piece
