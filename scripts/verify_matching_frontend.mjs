@@ -248,9 +248,11 @@ try {
   await visit('conflicts'); await noOverflow();
   await page.screenshot({ path: `${output}/conflicts-mobile.png`, fullPage: true });
   await visit('approvals');
-  await expect(page.locator('#planned-description')).toContainText('approval');
-  await expect(page.locator('.planned-detail')).toContainText('Day 4');
-  checks.push('Desktop and 390px mobile matching, conflict cards and detail drawer fit the viewport; approval/unified-code actions remain planned for Day 4.');
+  await expect(page.locator('#page-approvals')).toBeVisible();
+  await expect(page.locator('#page-planned')).toBeHidden();
+  await expect(page.locator('#approvals-scope')).toContainText('Run #');
+  await noOverflow();
+  checks.push('Desktop and 390px mobile matching, conflicts, detail drawer and functional Day 4 approval page fit the viewport.');
   assert.deepEqual(errors, []); checks.push('No uncaught JavaScript errors across the matching workflow.');
   console.log(checks.map((check, i) => `${i+1}. PASS ${check}`).join('\n'));
   await fs.writeFile(`${output}/matching-browser-results.json`, JSON.stringify({ passed: checks.length, checks, browserErrors: errors, actualRun: stats }, null, 2));

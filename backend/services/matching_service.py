@@ -13,6 +13,7 @@ from backend.services.matching_config import ALGORITHM_VERSION, Classification, 
 from backend.services.matching_engine import industrial_tokens, retrieve_candidates
 from backend.services.normalization import NORMALIZATION_VERSION
 from backend.services.normalization_service import normalize_material
+from backend.services.review_identity import project_reviews
 
 MAX_CATALOGUE_RECORDS = 10000
 MAX_SNAPSHOT_BYTES = 64 * 1024 * 1024
@@ -211,24 +212,33 @@ def get_run(connection, run_id):
 
 def matching_stats(db_path, run_id=None):
     recover_matching_runs(db_path)
-    fingerprint = current_fingerprint(db_path)
     with connect(db_path) as connection:
-        run = get_run(connection, run_id)
-        latest = connection.execute("SELECT * FROM matching_runs ORDER BY id DESC LIMIT 1").fetchone()
-        counts = {kind.value: 0 for kind in Classification}
-        if run:
-            counts.update({row[0]: row[1] for row in connection.execute(
-                "SELECT classification,COUNT(*) FROM match_candidates WHERE run_id=? GROUP BY classification", (run["id"],))})
-        facets = {"sources": [], "categories": [], "conflict_types": []}
-        if run:
-            for key, left, right in (("sources", "left_source", "right_source"), ("categories", "left_category", "right_category")):
-                facets[key] = [row[0] for row in connection.execute(
-                    f"SELECT {left} AS value FROM match_candidates WHERE run_id=? UNION SELECT {right} FROM match_candidates WHERE run_id=? ORDER BY value",
-                    (run["id"], run["id"])) if row[0] is not None]
-            facets["conflict_types"] = [row[0] for row in connection.execute("""SELECT DISTINCT json_extract(j.value,'$.attribute') AS attribute
-                FROM match_candidates c, json_each(c.conflicting_attributes) j WHERE c.run_id=? ORDER BY attribute""", (run["id"],))]
-        return {"run": describe_run(run, fingerprint), "latest_run": describe_run(latest, fingerprint),
-                "candidate_count": sum(counts.values()), "classification_counts": counts, "facets": facets}
+        connection.execute('BEGIN')
+        return matching_stats_snapshot(connection, run_id)
+
+
+def matching_stats_snapshot(connection, run_id=None):
+    """Caller owns one read transaction: counts and stale flags share a snapshot."""
+    try:
+        fingerprint = read_snapshot(connection)[1]
+    except MatchingLimitError:
+        fingerprint = None
+    run = get_run(connection, run_id)
+    latest = connection.execute("SELECT * FROM matching_runs ORDER BY id DESC LIMIT 1").fetchone()
+    counts = {kind.value: 0 for kind in Classification}
+    if run:
+        counts.update({row[0]: row[1] for row in connection.execute(
+            "SELECT classification,COUNT(*) FROM match_candidates WHERE run_id=? GROUP BY classification", (run["id"],))})
+    facets = {"sources": [], "categories": [], "conflict_types": []}
+    if run:
+        for key, left, right in (("sources", "left_source", "right_source"), ("categories", "left_category", "right_category")):
+            facets[key] = [row[0] for row in connection.execute(
+                f"SELECT {left} AS value FROM match_candidates WHERE run_id=? UNION SELECT {right} FROM match_candidates WHERE run_id=? ORDER BY value",
+                (run["id"], run["id"])) if row[0] is not None]
+        facets["conflict_types"] = [row[0] for row in connection.execute("""SELECT DISTINCT json_extract(j.value,'$.attribute') AS attribute
+            FROM match_candidates c, json_each(c.conflicting_attributes) j WHERE c.run_id=? ORDER BY attribute""", (run["id"],))]
+    return {"run": describe_run(run, fingerprint), "latest_run": describe_run(latest, fingerprint),
+            "candidate_count": sum(counts.values()), "classification_counts": counts, "facets": facets}
 
 
 def list_matches(db_path, *, run_id=None, classification=None, category=None, source=None, limit=100, offset=0,
@@ -279,6 +289,7 @@ def list_matches(db_path, *, run_id=None, classification=None, category=None, so
             for item in items:
                 for field in ("left_material", "right_material", "conflicting_attributes"):
                     item[field] = json.loads(item[field])
+        project_reviews(connection,items)
         return {"items": items, "total": total, "limit": limit, "offset": offset,
                 "run": describe_run(run, fingerprint)}
 
@@ -294,4 +305,5 @@ def match_details(db_path, match_id):
         for field in JSON_FIELDS:
             result[field] = json.loads(result[field])
         result["run"] = describe_run(get_run(connection, result["run_id"]), fingerprint)
+        project_reviews(connection,[result])
         return result

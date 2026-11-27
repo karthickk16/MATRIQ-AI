@@ -74,7 +74,7 @@ def canonical_value(name, attribute):
     return value, None
 
 
-def validate_specifications(left, right):
+def validate_specifications(left, right, *, evidence_validator=valid_evidence):
     left_attrs, right_attrs = left["extracted_attributes"], right["extracted_attributes"]
     lc, rc = reliable_category(left), reliable_category(right)
     family = category_family(lc or rc)
@@ -97,7 +97,7 @@ def validate_specifications(left, right):
         if not a or not b or a.get("value") is None or b.get("value") is None or a.get("ambiguous") or b.get("ambiguous"):
             unknown(name, "missing_or_ambiguous", a, b)
             continue
-        if not valid_evidence(a, left) or not valid_evidence(b, right):
+        if not evidence_validator(a, left) or not evidence_validator(b, right):
             unknown(name, "invalid_or_missing_source_evidence", a, b)
             continue
         if name == "material_standard" and any(not str(item.get("value", "")).startswith("ASTM ") for item in (a, b)):

@@ -1,6 +1,21 @@
-# MATRIQ AI — Day 1, Day 2 and Day 3
+# MATRIQ AI — Days 1–4
 
-Latest Day 3 audit rerun: **303 tests passed in 52.08 seconds**, including all
+Day 4 adds persistent human review, transactionally generated unified codes,
+database-driven analytics and safe CSV/XLSX exports. See the
+[Day 4 architecture and API guide](DAY4_IMPLEMENTATION_GUIDE.md) and
+[completion report](DAY4_COMPLETION_REPORT.md). All source records are preserved.
+The website now includes Approval Queue, Unified Materials, Analytics & Reports,
+Audit History and Export Center. See [the Day 4 frontend guide](DAY4_FRONTEND.md).
+Latest Day 4 audit: **370 tests passed, 0 failed in 87.14 seconds**, including all
+four browser workflows. See [the complete Day 4 audit](DAY4_AUDIT_REPORT.md).
+The live 202 records are two imports of the same 100-row sample plus a two-row
+test upload. Repeat uploads and broad top-k retrieval inflate row-pair conflict
+counts; source records and critical conflict protections were preserved.
+Try the APIs at <http://127.0.0.1:8000/docs>.
+Reviewer names and evidence references
+are demo attestations, not authenticated identities or verified certificates.
+
+Historical Day 3 audit rerun: **303 tests passed in 52.08 seconds**, including all
 three browser workflows. Evaluation inputs, code, split and metrics reproduced
 the previous audit. See [the audit report](DAY3_AUDIT_REPORT.md) for current
 verification artifacts, limitations and the unchanged synthetic-only findings.
@@ -54,7 +69,8 @@ a 0–100 scale; thresholds are 85 (high) and 65 (general candidate). Candidate
 retrieval unions bounded sparse cosine and fuzzy top-k neighbours, across sources
 by default. A cross-process lock prevents overlapping runs, candidates publish
 atomically, and fingerprints mark historical results stale after material changes.
-No material is merged/deleted and no approval/code-generation action is added.
+No original material is merged/deleted. Day 4 adds explicit approval and separate
+source mappings; matching itself never approves or generates unified codes.
 
 ```powershell
 # After importing and normalizing records; these POST requests persist results.
@@ -300,8 +316,8 @@ is retained for the browser runner's HTTP readiness probes.
 Browser coverage targets headless Google Chrome; other browser engines and
 assistive-technology behavior are not exhaustively tested.
 
-This is a local development backend. Authentication, AI matching, and conflict
-detection are future work.
+This is a local synthetic-data development backend. Authentication and production
+deployment remain future work; matching and conflict detection are implemented.
 
 ## Frontend
 
@@ -327,8 +343,9 @@ remains authoritative. Reported success counts come from the server. Imported
 values are rendered using `textContent`, including descriptions and filenames.
 Connection failures show errors rather than fabricated or stale metrics.
 
-Approval Queue and Analytics & Reports retain explicit planned-feature pages;
-approval actions and unified material codes are planned for Day 4. Matching cards
+Approval Queue, Unified Materials, Analytics & Reports, Audit History and Export
+Center now use the Day 4 backend APIs. Reviews require attribution, a reason and
+approval confirmation; backend technical checks remain authoritative. Matching cards
 show **Not analyzed** until an actual completed run exists, then display its real
 candidate counts and snapshot scope, including stale status. The **Synthetic
 Data Mode** label marks this development workspace; it does not verify uploaded

@@ -4,10 +4,7 @@
   const $ = (id) => document.getElementById(id);
   const number = new Intl.NumberFormat();
   const state = { materials: [], stats: null, normalizationStats: null, page: 1, size: 20, comparisonPage: 1, file: null, uploading: false, refreshing: false, normalizing: false, loaded: false, drawerRequest: 0, drawerOpener: null };
-  const planned = {
-    approvals: ['Approval Queue', 'Give every decision a human review.', 'A future approval workflow will let reviewers assess material suggestions and record their decisions.'],
-    analytics: ['Analytics & Reports', 'Turn your catalogue into a clearer picture.', 'Extended analytics and downloadable reports are planned. Current material and source counts are available on the dashboard.'],
-  };
+  const planned = {};
 
   // Always create text nodes for API values. Imported content is never HTML.
   function element(tag, className, text) {
@@ -196,11 +193,11 @@
   }
   function route() {
     let page = location.hash.slice(1) || 'dashboard';
-    if (!['dashboard', 'import', 'registry', 'normalization', 'matching', 'conflicts', ...Object.keys(planned)].includes(page)) page = 'dashboard';
-    ['dashboard', 'import', 'registry', 'normalization', 'matching', 'conflicts', 'planned'].forEach((name) => $(`page-${name}`).hidden = true);
+    if (!['dashboard', 'import', 'registry', 'normalization', 'matching', 'conflicts', 'approvals', 'unified', 'analytics', 'audit', 'exports', ...Object.keys(planned)].includes(page)) page = 'dashboard';
+    ['dashboard', 'import', 'registry', 'normalization', 'matching', 'conflicts', 'approvals', 'unified', 'analytics', 'audit', 'exports', 'planned'].forEach((name) => $(`page-${name}`).hidden = true);
     const isPlanned = Boolean(planned[page]);
     $(`page-${isPlanned ? 'planned' : page}`).hidden = false;
-    const title = isPlanned ? planned[page][0] : { dashboard: 'Dashboard', import: 'Import Materials', registry: 'Material Registry', normalization: 'Data Normalization', matching: 'AI Matching', conflicts: 'Conflict Detection' }[page];
+    const title = isPlanned ? planned[page][0] : { dashboard: 'Dashboard', import: 'Import Materials', registry: 'Material Registry', normalization: 'Data Normalization', matching: 'AI Matching', conflicts: 'Conflict Detection', approvals: 'Approval Queue', unified: 'Unified Materials', analytics: 'Analytics & Reports', audit: 'Audit History', exports: 'Export Center' }[page];
     $('breadcrumb-current').textContent = title;
     document.title = `${title} · MATRIQ AI`;
     if (isPlanned) {

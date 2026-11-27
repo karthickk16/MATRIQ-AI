@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend import database
 from backend.matching_api import router as matching_router
+from backend.governance_api import router as governance_router
 from backend.services.matching_service import recover_matching_runs
 from backend.services.importer import MAX_UPLOAD_BYTES, ImportValidationError, parse_materials
 from backend.services.normalization_service import material_attributes, normalization_stats, normalize_records
@@ -28,7 +29,8 @@ class ImportBodyLimit:
 
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "").rstrip("/")
-        if scope["type"] != "http" or scope["method"] != "POST" or path not in ("/api/import", "/api/normalize", "/api/matching/run"):
+        is_decision = path.startswith('/api/approvals/') and path.endswith('/decision')
+        if scope["type"] != "http" or scope["method"] != "POST" or not (path in ("/api/import", "/api/normalize", "/api/matching/run") or is_decision):
             return await self.app(scope, receive, send)
         body = bytearray()
         # Allow modest multipart headers in addition to the 5 MB file itself.
@@ -66,6 +68,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MATRIQ AI — Day 1", lifespan=lifespan)
 app.include_router(matching_router)
+app.include_router(governance_router)
 app.add_middleware(ImportBodyLimit)
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")

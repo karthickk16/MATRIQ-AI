@@ -86,10 +86,12 @@ try {
   }
   for (const name of ['approvals', 'analytics']) {
     await page.locator(`nav [data-page="${name}"]`).click();
-    await expect(page.locator('#page-planned')).toBeVisible();
-    await expect(page.locator('.planned-badge')).toHaveText('Planned feature');
+    await expect(page.locator(`#page-${name}`)).toBeVisible();
+    await expect(page.locator('#page-planned')).toBeHidden();
+    if (name === 'approvals') await expect(page.locator('#approval-pending')).toHaveText('0');
+    else await expect(page.locator('#analytics-total')).toHaveText(String((await (await fetch(base + '/api/analytics')).json()).total_imported_source_records));
   }
-  report.push('Matching and conflict navigation opens working empty pages; approval and analytics retain planned-feature pages.');
+  report.push('Matching/conflict empty pages and functional approval/analytics pages use actual database counts.');
   await page.locator('nav [data-page="dashboard"]').click();
   await page.screenshot({ path: `${output}/.frontend-desktop.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
