@@ -6,7 +6,7 @@ import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
-from backend.migrations import migrate_normalization
+from backend.migrations import migrate_matching, migrate_normalization
 
 # Keep the Day 1 JSON contract stable, even when the table acquires new columns.
 ORIGINAL_COLUMNS = ("id", "source_cpse", "source_material_code", "description", "category", "uom",
@@ -21,6 +21,7 @@ def get_db_path() -> Path:
 @contextmanager
 def connect(db_path: Path):
     connection = sqlite3.connect(db_path, timeout=10)
+    connection.execute("PRAGMA foreign_keys = ON")
     connection.row_factory = sqlite3.Row
     try:
         # This context commits on success and rolls back on any exception.
@@ -49,6 +50,7 @@ def initialize(db_path: Path) -> None:
             )
         """)
         migrate_normalization(connection)
+        migrate_matching(connection)
 
 
 def insert_materials(db_path: Path, records: list[dict], filename: str, timestamp: str) -> None:

@@ -45,6 +45,7 @@ node_modules/
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+*.matching.lock
 
 # Private credentials and key material
 .aws/

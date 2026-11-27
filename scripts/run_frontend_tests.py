@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    checker = "verify_normalization_frontend.mjs" if "--normalization" in sys.argv[1:] else "verify_frontend.mjs"
+    checker = "verify_matching_frontend.mjs" if "--matching" in sys.argv[1:] else "verify_normalization_frontend.mjs" if "--normalization" in sys.argv[1:] else "verify_frontend.mjs"
     node = os.environ.get("MATRIQ_NODE_PATH") or shutil.which("node")
     if not node:
         # Codex's bundled runtime may be present without Node on the user's PATH.

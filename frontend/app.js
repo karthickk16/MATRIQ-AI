@@ -5,8 +5,6 @@
   const number = new Intl.NumberFormat();
   const state = { materials: [], stats: null, normalizationStats: null, page: 1, size: 20, comparisonPage: 1, file: null, uploading: false, refreshing: false, normalizing: false, loaded: false, drawerRequest: 0, drawerOpener: null };
   const planned = {
-    matching: ['AI Matching', 'Find the same material, across catalogues.', 'A future matching workflow will compare material descriptions and specifications across sources.'],
-    conflicts: ['Conflict Detection', 'Keep specification differences in view.', 'A future detection workflow will surface differences in grades, sizes, pressure ratings and other technical attributes.'],
     approvals: ['Approval Queue', 'Give every decision a human review.', 'A future approval workflow will let reviewers assess material suggestions and record their decisions.'],
     analytics: ['Analytics & Reports', 'Turn your catalogue into a clearer picture.', 'Extended analytics and downloadable reports are planned. Current material and source counts are available on the dashboard.'],
   };
@@ -185,6 +183,7 @@
     renderRegistry();
     renderComparisons();
     syncBusyControls();
+    window.dispatchEvent(new CustomEvent('matriq:workspace-refreshed'));
     return ok;
   }
   function closeMenu() {
@@ -197,11 +196,11 @@
   }
   function route() {
     let page = location.hash.slice(1) || 'dashboard';
-    if (!['dashboard', 'import', 'registry', 'normalization', ...Object.keys(planned)].includes(page)) page = 'dashboard';
-    ['dashboard', 'import', 'registry', 'normalization', 'planned'].forEach((name) => $(`page-${name}`).hidden = true);
+    if (!['dashboard', 'import', 'registry', 'normalization', 'matching', 'conflicts', ...Object.keys(planned)].includes(page)) page = 'dashboard';
+    ['dashboard', 'import', 'registry', 'normalization', 'matching', 'conflicts', 'planned'].forEach((name) => $(`page-${name}`).hidden = true);
     const isPlanned = Boolean(planned[page]);
     $(`page-${isPlanned ? 'planned' : page}`).hidden = false;
-    const title = isPlanned ? planned[page][0] : { dashboard: 'Dashboard', import: 'Import Materials', registry: 'Material Registry', normalization: 'Data Normalization' }[page];
+    const title = isPlanned ? planned[page][0] : { dashboard: 'Dashboard', import: 'Import Materials', registry: 'Material Registry', normalization: 'Data Normalization', matching: 'AI Matching', conflicts: 'Conflict Detection' }[page];
     $('breadcrumb-current').textContent = title;
     document.title = `${title} · MATRIQ AI`;
     if (isPlanned) {
@@ -236,7 +235,7 @@
   }
   async function importFile(event) {
     event.preventDefault();
-    if (!state.file || state.uploading || state.refreshing || state.normalizing) return;
+    if (!state.file || state.uploading || state.refreshing || state.normalizing || state.matching) return;
     state.uploading = true;
     syncBusyControls();
     $('refresh-button').disabled = true;
@@ -308,7 +307,7 @@
     return $('reprocess-option').checked ? state.materials : state.materials.filter((row) => row.normalization_status === 'pending');
   }
   function syncBusyControls() {
-    const busy = state.uploading || state.refreshing || state.normalizing || $('reprocess-dialog').open;
+    const busy = state.uploading || state.refreshing || state.normalizing || state.matching || $('reprocess-dialog').open;
     $('refresh-button').disabled = busy;
     $('normalization-refresh').disabled = busy;
     $('upload-button').disabled = busy || !state.file;
@@ -318,6 +317,7 @@
       $('normalization-scope').textContent = !state.loaded || !state.normalizationStats ? 'Normalization data is unavailable. Refresh to reconnect.' : $('reprocess-option').checked ? `${number.format(state.materials.length)} loaded records will be reprocessed after confirmation.` : `${number.format(selectedNormalizationRows().length)} pending records are ready. Previously processed and failed records are left unchanged.`;
     }
     $('run-normalization').setAttribute('aria-busy', String(state.normalizing));
+    window.dispatchEvent(new CustomEvent('matriq:workspace-busy', { detail: { busy: Boolean(state.uploading || state.refreshing || state.normalizing || $('reprocess-dialog').open) } }));
   }
   function changedDescription(original, normalized) {
     const text = element('p', 'comparison-description');
@@ -375,7 +375,7 @@
     $('comparison-next').disabled = state.comparisonPage >= pages;
   }
   function requestNormalization() {
-    if (state.normalizing || state.uploading || state.refreshing || $('reprocess-dialog').open || !state.loaded || !state.normalizationStats || !selectedNormalizationRows().length) return;
+    if (state.normalizing || state.uploading || state.refreshing || state.matching || $('reprocess-dialog').open || !state.loaded || !state.normalizationStats || !selectedNormalizationRows().length) return;
     if ($('reprocess-option').checked) {
       $('reprocess-description').textContent = `You are about to reprocess ${number.format(state.materials.length)} loaded records, including successful and failed attempts.`;
       $('reprocess-dialog').showModal();
@@ -384,7 +384,7 @@
     } else runNormalization(false);
   }
   async function runNormalization(reprocess) {
-    if (state.normalizing || state.uploading || state.refreshing) return;
+    if (state.normalizing || state.uploading || state.refreshing || state.matching) return;
     const ids = (reprocess ? state.materials : state.materials.filter((row) => row.normalization_status === 'pending')).map((row) => row.id);
     if (!ids.length) return;
     state.normalizing = true;
@@ -507,6 +507,7 @@
     } finally { if (state.drawerRequest === request) { $('attributes-loading').hidden = true; $('attributes-content').setAttribute('aria-busy', 'false'); } }
   }
 
+  window.addEventListener('matriq:matching-busy', (event) => { state.matching = event.detail.busy; syncBusyControls(); });
   $('normalization-refresh').addEventListener('click', refresh);
   $('reprocess-option').addEventListener('change', syncBusyControls);
   $('run-normalization').addEventListener('click', requestNormalization);

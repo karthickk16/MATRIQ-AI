@@ -78,12 +78,18 @@ try {
   assert.equal(await page.locator('#registry-body img').count(), 0);
   assert.equal(await page.evaluate(() => window.__matriqXss), undefined);
   report.push('Drag-and-drop works; imported HTML is rendered as literal text and never executed.');
-  for (const name of ['matching', 'conflicts', 'approvals', 'analytics']) {
+  for (const name of ['matching', 'conflicts']) {
+    await page.locator(`nav [data-page="${name}"]`).click();
+    await expect(page.locator(`#page-${name}`)).toBeVisible();
+    await expect(page.locator(`#${name}-empty`)).toBeVisible();
+    await expect(page.locator('#page-planned')).toBeHidden();
+  }
+  for (const name of ['approvals', 'analytics']) {
     await page.locator(`nav [data-page="${name}"]`).click();
     await expect(page.locator('#page-planned')).toBeVisible();
     await expect(page.locator('.planned-badge')).toHaveText('Planned feature');
   }
-  report.push('All four future navigation items show explicit planned-feature pages.');
+  report.push('Matching and conflict navigation opens working empty pages; approval and analytics retain planned-feature pages.');
   await page.locator('nav [data-page="dashboard"]').click();
   await page.screenshot({ path: `${output}/.frontend-desktop.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });

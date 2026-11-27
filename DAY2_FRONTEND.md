@@ -1,5 +1,8 @@
 # Day 2 frontend: normalization workspace
 
+This is the Day 2 checkpoint. Matching/conflict pages were subsequently built;
+see [the Day 3 frontend guide](DAY3_FRONTEND.md) for their current behavior.
+
 The website now includes **Data Normalization** between Material Registry and
 AI Matching. The existing navy, electric blue, light slate, Inter typography,
 SVG icons, cards and spacing conventions are retained. Day 1 imports still work,
