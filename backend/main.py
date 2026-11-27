@@ -1,6 +1,7 @@
 """Run with: python -m uvicorn backend.main:app --reload"""
 
 from contextlib import asynccontextmanager
+from contextlib import closing
 from datetime import datetime, timezone
 import logging
 from pathlib import Path
@@ -14,6 +15,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend import database
+from backend.access import AccessSettings, DemoAccessMiddleware
 from backend.matching_api import router as matching_router
 from backend.governance_api import router as governance_router
 from backend.services.matching_service import recover_matching_runs
@@ -60,16 +62,19 @@ class ImportBodyLimit:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Fail closed before touching storage if public demo configuration is incomplete.
+    app.state.access_settings = AccessSettings.from_environment()
     app.state.db_path = database.get_db_path()
     await run_in_threadpool(database.initialize, app.state.db_path)
     await run_in_threadpool(recover_matching_runs, app.state.db_path)
     yield
 
 
-app = FastAPI(title="MATRIQ AI — Day 1", lifespan=lifespan)
+app = FastAPI(title="MATRIQ AI — Days 1–4 synthetic demo", lifespan=lifespan)
 app.include_router(matching_router)
 app.include_router(governance_router)
 app.add_middleware(ImportBodyLimit)
+app.add_middleware(DemoAccessMiddleware)
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
@@ -87,7 +92,14 @@ def home():
 
 
 @app.get("/api/health")
-def health():
+def health(request: Request):
+    # Read-only storage/schema probe: a missing disk must not look healthy or
+    # silently create a replacement database during a readiness check.
+    try:
+        with closing(sqlite3.connect(request.app.state.db_path.as_uri()+'?mode=ro',uri=True,timeout=1)) as connection:
+            connection.execute('SELECT 1 FROM materials LIMIT 1').fetchone()
+    except sqlite3.Error:
+        return JSONResponse({'status':'unavailable'},status_code=503)
     return {"status": "ok"}
 
 

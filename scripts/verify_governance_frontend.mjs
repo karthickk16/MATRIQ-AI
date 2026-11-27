@@ -4,9 +4,22 @@ import fs from 'node:fs/promises';
 import {chromium, expect} from 'playwright/test';
 const base=process.argv[2], output=process.env.MATRIQ_TEST_OUTPUT;
 if(!base || base==='http://127.0.0.1:8000' || !output)throw Error('Use the isolated --governance runner.');
+const credentials=process.env.MATRIQ_TEST_USER && process.env.MATRIQ_TEST_PASSWORD ? {
+  username:process.env.MATRIQ_TEST_USER,password:process.env.MATRIQ_TEST_PASSWORD,origin:base,
+} : undefined;
+// Test credentials exist only in the disposable runner's environment. Never add
+// them to URLs, source fixtures, exported data or verification reports.
+const fetch=(url,options={})=>{
+  const headers=new Headers(options.headers);
+  if(credentials && new URL(url).origin===new URL(base).origin)
+    headers.set('Authorization','Basic '+Buffer.from(credentials.username+':'+credentials.password).toString('base64'));
+  return globalThis.fetch(url,{...options,headers});
+};
 await fs.mkdir(output,{recursive:true});
-const browser=await chromium.launch({channel:'chrome',headless:true});
-const page=await browser.newPage({viewport:{width:1440,height:1050}}), checks=[], errors=[];
+// Use bundled Chromium on Linux; retain the installed Chrome default on Windows.
+const browserChannel = process.env.MATRIQ_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined);
+const browser = await chromium.launch({ channel: browserChannel, headless: true });
+const page=await browser.newPage({viewport:{width:1440,height:1050},httpCredentials:credentials}), checks=[], errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 const get=async path=>{const r=await fetch(base+path);assert.equal(r.status,200);return r.json();};
 const post=async(path,body)=>{const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal(r.status,200);return r.json();};

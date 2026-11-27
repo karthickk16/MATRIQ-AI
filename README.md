@@ -1,12 +1,32 @@
 # MATRIQ AI — Days 1–4
 
+Targeted deployment-readiness check: **403 tests passed, 0 failed in 180.47
+seconds**, including all five browser workflows. See
+[the current readiness report](DEPLOYMENT_READINESS.md) for exact protected-demo
+and Render commands. Server-side demo login now protects public UI/APIs, writes
+and exports have origin/request limits, and local development is loopback-only.
+Render fails closed if credentials, synthetic acknowledgment or an absolute DB
+path are missing. **Do not publish without protected settings, persistent storage
+and a passing Linux CI run.** No deployment was performed; live records are unchanged.
+
+The five Day 4 pages are functional. If an old tab still shows Planned labels,
+open the Uvicorn URL and press Ctrl+Shift+R. JS/CSS URLs are versioned and responses
+now use no-store. A fresh browser verified the local Approval Queue, Unified
+Materials, Analytics & Reports, Audit History and Export Center without errors.
+
+The [earlier pre-deployment audit](PREDEPLOYMENT_AUDIT.md) records the baseline;
+the linked current report distinguishes completed protections from remaining
+native-Linux and operational gates. `.env.example` documents settings; the app
+does not automatically load `.env` files. Reviewer identities are still demo
+attribution, and all public demonstration data must be synthetic.
+
 Day 4 adds persistent human review, transactionally generated unified codes,
 database-driven analytics and safe CSV/XLSX exports. See the
 [Day 4 architecture and API guide](DAY4_IMPLEMENTATION_GUIDE.md) and
 [completion report](DAY4_COMPLETION_REPORT.md). All source records are preserved.
 The website now includes Approval Queue, Unified Materials, Analytics & Reports,
 Audit History and Export Center. See [the Day 4 frontend guide](DAY4_FRONTEND.md).
-Latest Day 4 audit: **370 tests passed, 0 failed in 87.14 seconds**, including all
+Day 4 audit result: **370 tests passed, 0 failed in 87.14 seconds**, including all
 four browser workflows. See [the complete Day 4 audit](DAY4_AUDIT_REPORT.md).
 The live 202 records are two imports of the same 100-row sample plus a two-row
 test upload. Repeat uploads and broad top-k retrieval inflate row-pair conflict

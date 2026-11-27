@@ -8,7 +8,9 @@ if (!base || base === 'http://127.0.0.1:8000') throw new Error('Use the isolated
 const output = process.env.MATRIQ_TEST_OUTPUT;
 if (!output) throw new Error('A test artifact directory is required.');
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+// Use bundled Chromium on Linux; retain the installed Chrome default on Windows.
+const browserChannel = process.env.MATRIQ_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined);
+const browser = await chromium.launch({ channel: browserChannel, headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
 const errors = [], checks = [];
 page.on('pageerror', (error) => errors.push(error.message));

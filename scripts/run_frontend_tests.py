@@ -11,6 +11,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import secrets
 import threading
 import time
 
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
+    protected = '--protected' in sys.argv[1:]
     checker = "verify_governance_frontend.mjs" if "--governance" in sys.argv[1:] else "verify_matching_frontend.mjs" if "--matching" in sys.argv[1:] else "verify_normalization_frontend.mjs" if "--normalization" in sys.argv[1:] else "verify_frontend.mjs"
     node = os.environ.get("MATRIQ_NODE_PATH") or shutil.which("node")
     if not node:
@@ -44,11 +46,23 @@ def main():
             listener.listen()
             port = listener.getsockname()[1]
             base = f"http://127.0.0.1:{port}"
+            credentials = None
+            if protected:
+                password = secrets.token_urlsafe(32)
+                credentials = ('synthetic-browser', password)
+                demo_environment = {
+                    'MATRIQ_ACCESS_MODE':'protected','MATRIQ_SYNTHETIC_DEMO':'true',
+                    'MATRIQ_DEMO_USERNAME':credentials[0],'MATRIQ_DEMO_PASSWORD':password,
+                    'MATRIQ_PUBLIC_ORIGIN':base,
+                    'MATRIQ_TEST_USER':credentials[0],'MATRIQ_TEST_PASSWORD':password,
+                }
+                environment.update(demo_environment)
+                os.environ.update(demo_environment)
             server = uvicorn.Server(uvicorn.Config("backend.main:app", log_level="warning"))
             thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
             thread.start()
             try:
-                with httpx.Client(timeout=1) as connection:
+                with httpx.Client(timeout=1, auth=credentials) as connection:
                     for _ in range(100):
                         if not thread.is_alive():
                             raise RuntimeError("Temporary server failed to start.")

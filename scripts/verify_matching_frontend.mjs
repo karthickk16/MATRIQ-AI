@@ -6,7 +6,9 @@ import { chromium, expect } from 'playwright/test';
 const base = process.argv[2], output = process.env.MATRIQ_TEST_OUTPUT;
 if (!base || base === 'http://127.0.0.1:8000' || !output) throw new Error('Use the isolated Python --matching test runner.');
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+// Use bundled Chromium on Linux; retain the installed Chrome default on Windows.
+const browserChannel = process.env.MATRIQ_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined);
+const browser = await chromium.launch({ channel: browserChannel, headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
 const checks = [], errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
