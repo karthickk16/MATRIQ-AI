@@ -1,5 +1,17 @@
 # MATRIQ AI pre-deployment audit
 
+**Current Free-demo support:** explicit protected ephemeral storage and atomic
+first-start synthetic seeding are now implemented. Use
+[FREE_TIER_DEMO.md](FREE_TIER_DEMO.md) for the complete environment table and reset
+limitations, and [the current audit](RENDER_CONFIGURATION_AUDIT.md) for actual
+verification. Paid disks remain necessary for durable history, not this disposable demo.
+
+**28 November 2026 Render configuration follow-up:** see
+[RENDER_CONFIGURATION_AUDIT.md](RENDER_CONFIGURATION_AUDIT.md) for all required and
+optional settings, protected startup/authentication verification, synthetic data
+initialization and ephemeral Free-storage limitations. This document retains
+the historical audit findings below.
+
 Date: 27 November 2026 (Asia/Calcutta). Scope: Days 1–4, before Day 5.
 No deployment, cloud service creation, push, database reset or live data import
 was performed.

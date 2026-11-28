@@ -22,8 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():
-    protected = '--protected' in sys.argv[1:]
-    checker = "verify_governance_frontend.mjs" if "--governance" in sys.argv[1:] else "verify_matching_frontend.mjs" if "--matching" in sys.argv[1:] else "verify_normalization_frontend.mjs" if "--normalization" in sys.argv[1:] else "verify_frontend.mjs"
+    ephemeral = '--ephemeral' in sys.argv[1:]
+    protected = '--protected' in sys.argv[1:] or ephemeral
+    checker = 'verify_ephemeral_frontend.mjs' if ephemeral else "verify_governance_frontend.mjs" if "--governance" in sys.argv[1:] else "verify_matching_frontend.mjs" if "--matching" in sys.argv[1:] else "verify_normalization_frontend.mjs" if "--normalization" in sys.argv[1:] else "verify_frontend.mjs"
     node = os.environ.get("MATRIQ_NODE_PATH") or shutil.which("node")
     if not node:
         # Codex's bundled runtime may be present without Node on the user's PATH.
@@ -35,6 +36,9 @@ def main():
     with tempfile.TemporaryDirectory(prefix="matriq-browser-") as temporary:
         test_dir = Path(temporary)
         environment = os.environ.copy()
+        if ephemeral:
+            environment['MATRIQ_EPHEMERAL_DEMO']='true'
+            os.environ['MATRIQ_EPHEMERAL_DEMO']='true'
         environment["MATRIQ_DB_PATH"] = str(test_dir / "browser-test.db")
         environment["MATRIQ_TEST_OUTPUT"] = str(Path(os.environ["MATRIQ_BROWSER_ARTIFACTS"]).resolve()) if os.environ.get("MATRIQ_BROWSER_ARTIFACTS") else str(test_dir)
         os.environ["MATRIQ_DB_PATH"] = environment["MATRIQ_DB_PATH"]
@@ -75,7 +79,7 @@ def main():
                     else:
                         raise RuntimeError("Temporary server did not become ready within 10 seconds.")
                     assert (test_dir / "browser-test.db").is_file()
-                    assert connection.get(base + "/api/stats").json()["total_materials"] == 0
+                    assert connection.get(base + "/api/stats").json()["total_materials"] == (100 if ephemeral else 0)
                 result = subprocess.run(
                     [node, str(ROOT / "scripts" / checker), base],
                     cwd=ROOT, env=environment, timeout=150,

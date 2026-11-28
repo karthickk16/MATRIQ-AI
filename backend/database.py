@@ -5,6 +5,8 @@ import json
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
+from datetime import datetime, timezone
+from backend.runtime import ephemeral_demo_enabled, ephemeral_database_path
 
 from backend.migrations import migrate_governance, migrate_matching, migrate_normalization
 
@@ -15,6 +17,8 @@ ORIGINAL_COLUMNS = ("id", "source_cpse", "source_material_code", "description", 
 
 def get_db_path() -> Path:
     """Read configuration at startup, so tests can use a temporary database."""
+    if ephemeral_demo_enabled():
+        return ephemeral_database_path()
     return Path(os.environ.get("MATRIQ_DB_PATH", "data/matriq.db")).expanduser().resolve()
 
 
@@ -31,11 +35,15 @@ def connect(db_path: Path):
         connection.close()
 
 
-def initialize(db_path: Path) -> None:
+def initialize(db_path: Path, seed_demo: bool = False) -> int:
+    seeded = 0
     db_path.parent.mkdir(parents=True, exist_ok=True)
     with connect(db_path) as connection:
         # Serialize schema changes; SQLite DDL participates in this transaction.
         connection.execute("BEGIN IMMEDIATE")
+        # Check while holding the write lock. A concurrent startup then observes
+        # the committed schema and cannot seed twice. Existing DBs stay intact.
+        fresh = connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' LIMIT 1").fetchone() is None
         connection.execute("""
             CREATE TABLE IF NOT EXISTS materials (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -52,12 +60,22 @@ def initialize(db_path: Path) -> None:
         migrate_normalization(connection)
         migrate_matching(connection)
         migrate_governance(connection)
+        if seed_demo and fresh:
+            from backend.services.demo_seed import load_synthetic_fixture
+            records = load_synthetic_fixture()
+            _insert_materials(connection, records, 'sample_materials.csv', datetime.now(timezone.utc).isoformat())
+            seeded = len(records)
+    return seeded
 
 
 def insert_materials(db_path: Path, records: list[dict], filename: str, timestamp: str) -> None:
     # No UNIQUE constraint: duplicate rows are useful for future analysis.
     with connect(db_path) as connection:
-        connection.executemany("""
+        _insert_materials(connection, records, filename, timestamp)
+
+
+def _insert_materials(connection, records, filename, timestamp):
+    connection.executemany("""
             INSERT INTO materials
                 (source_cpse, source_material_code, description, category, uom,
                  source_filename, imported_at, status)

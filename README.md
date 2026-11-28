@@ -1,13 +1,37 @@
 # MATRIQ AI — Days 1–4
 
-Targeted deployment-readiness check: **403 tests passed, 0 failed in 180.47
+**Render Free protected synthetic demo (28 November 2026):** use the
+[single complete environment configuration](FREE_TIER_DEMO.md).
+Explicit `MATRIQ_EPHEMERAL_DEMO=true` confines SQLite to temporary storage and
+atomically seeds the existing 100-row synthetic CSV only in a fresh database.
+The site warns that cloud data can reset. Authentication and validation remain
+enabled; safe startup logs contain password lengths and flags, never credentials.
+Without the opt-in, existing database behavior and local data are preserved.
+Current regression result: **448 passed, 0 failed in 246.87 seconds**, including
+six real-browser workflows. The generated-secret Render-style probe seeded and
+normalized 100 records and retained exactly 100 after restart; all live table
+hashes remained unchanged (202 materials). See the
+[current audit](RENDER_CONFIGURATION_AUDIT.md) for measured results and limitations.
+
+Previous Render configuration audit:
+Verification: **424 passed, 0 failed in 196.16 seconds**, including five browser
+workflows and 21 new configuration tests. Generated-secret startup/authentication,
+100-row synthetic import/normalization and same-file restart persistence passed
+with an isolated temporary database. Live table hashes remained unchanged.
+Protected mode requires the synthetic acknowledgment, a valid secret and origin,
+an explicit writable absolute database path, and valid request limits. Startup
+creates schema only unless explicit ephemeral-demo seeding is enabled. Free
+storage is disposable; persistent history requires a mounted paid disk. No deployment was performed.
+
+Previous targeted deployment-readiness check: **403 tests passed, 0 failed in 180.47
 seconds**, including all five browser workflows. See
 [the current readiness report](DEPLOYMENT_READINESS.md) for exact protected-demo
 and Render commands. Server-side demo login now protects public UI/APIs, writes
 and exports have origin/request limits, and local development is loopback-only.
 Render fails closed if credentials, synthetic acknowledgment or an absolute DB
-path are missing. **Do not publish without protected settings, persistent storage
-and a passing Linux CI run.** No deployment was performed; live records are unchanged.
+path are missing outside explicit ephemeral mode. **Use protected settings and a
+passing Linux CI run.** A disposable Free demonstration is explicitly supported;
+durable history requires persistent storage. No deployment was performed; live records are unchanged.
 
 The five Day 4 pages are functional. If an old tab still shows Planned labels,
 open the Uvicorn URL and press Ctrl+Shift+R. JS/CSS URLs are versioned and responses

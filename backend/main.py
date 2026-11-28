@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 import logging
 from pathlib import Path
 import sqlite3
+import json
 
 from fastapi import Body, FastAPI, File, HTTPException, Path as PathParameter, Query, Request, UploadFile
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -16,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend import database
 from backend.access import AccessSettings, DemoAccessMiddleware
+from backend.runtime import startup_diagnostics
 from backend.matching_api import router as matching_router
 from backend.governance_api import router as governance_router
 from backend.services.matching_service import recover_matching_runs
@@ -63,9 +65,13 @@ class ImportBodyLimit:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Fail closed before touching storage if public demo configuration is incomplete.
+    logging.getLogger(__name__).warning('MATRIQ startup diagnostics: %s', json.dumps(startup_diagnostics()))
     app.state.access_settings = AccessSettings.from_environment()
     app.state.db_path = database.get_db_path()
-    await run_in_threadpool(database.initialize, app.state.db_path)
+    app.state.seeded_records = await run_in_threadpool(database.initialize, app.state.db_path,
+        app.state.access_settings.ephemeral_demo)
+    if app.state.access_settings.ephemeral_demo:
+        logging.getLogger(__name__).warning('Synthetic ephemeral demo: temporary data may reset; seeded %d records.', app.state.seeded_records)
     await run_in_threadpool(recover_matching_runs, app.state.db_path)
     yield
 
@@ -106,6 +112,14 @@ def health(request: Request):
 @app.get("/api/materials")
 def materials(request: Request, limit: int = Query(100, ge=1, le=1000), offset: int = Query(0, ge=0), include_normalization: bool = False):
     return database.list_materials(request.app.state.db_path, limit, offset, include_normalization)
+
+
+@app.get('/api/runtime')
+def runtime_info(request: Request):
+    # Authenticated operational notice only; never expose credentials or paths.
+    ephemeral = request.app.state.access_settings.ephemeral_demo
+    return {'ephemeral_storage': ephemeral, 'data_may_reset': ephemeral,
+            'message': 'Temporary cloud demo: data, approvals and audit history may reset on restart, redeploy or inactivity.' if ephemeral else ''}
 
 
 @app.get("/api/stats")

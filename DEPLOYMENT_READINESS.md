@@ -1,5 +1,18 @@
 # MATRIQ AI targeted readiness check
 
+**28 November 2026 Free-demo implementation:** use
+[FREE_TIER_DEMO.md](FREE_TIER_DEMO.md) for the single authoritative environment
+table. Explicit ephemeral opt-in now supports protected Free deployment,
+first-start synthetic seeding and a visible reset warning. Paid storage is
+required only for durable history, not a disposable hackathon demo. See
+[RENDER_CONFIGURATION_AUDIT.md](RENDER_CONFIGURATION_AUDIT.md) for verification. The results
+below are the earlier targeted-readiness baseline; no deployment was performed.
+
+Current feature regression: **448 passed, 0 failed in 246.87 seconds**, including
+six browser workflows. Fresh seed/restart counts were 100/100; all live table
+hashes and the 202 source records remained unchanged. The complete environment
+table also bounds native numerical worker counts for the low-resource demo.
+
 27 November 2026, Asia/Calcutta. No deployment, push, live reset or source-record
 cleanup was performed. This report supersedes the historical access-control
 blocker descriptions in `PREDEPLOYMENT_AUDIT.md` where noted below.
@@ -164,23 +177,23 @@ public protected origins require HTTPS.
 
 ## Exact Render configuration — not deployed
 
-After Linux CI passes and an operator provisions persistent storage:
+After Linux CI passes, choose explicitly disposable Free storage or durable paid storage:
 
 | Setting | Value |
 | --- | --- |
 | Runtime/root | Python; repository root |
 | Python | `.python-version`: 3.12; validate Render's selected patch |
-| Instance | One paid disk-capable instance; size memory/CPU using measured loads |
+| Instance | Free for the bounded disposable synthetic demo; paid with disk for durable history |
 | Build | `python -m pip install -r requirements.txt` |
 | Start | `python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers` |
 | Health | `/api/health` |
-| Disk | Mount `/var/data`; keep SQLite, sidecars and lock file there |
+| Disk | Free opt-in uses temporary storage; paid durable mode mounts `/var/data` |
 | Access mode | `MATRIQ_ACCESS_MODE=protected` |
 | Synthetic acknowledgment | `MATRIQ_SYNTHETIC_DEMO=true` |
 | Login identifier | `MATRIQ_DEMO_USERNAME=demo` or chosen operator ID |
 | Secret | Set `MATRIQ_DEMO_PASSWORD` in Render secret/environment settings to a separately generated random value |
 | Origin | `MATRIQ_PUBLIC_ORIGIN=https://YOUR-SERVICE.onrender.com`; use your exact custom domain if applicable |
-| Database | `MATRIQ_DB_PATH=/var/data/matriq-demo.db` |
+| Database | Free opt-in: temporary DB; paid durable: `/var/data/matriq-demo.db`. Use the complete table in `FREE_TIER_DEMO.md`. |
 | Quotas | `MATRIQ_WRITE_REQUESTS_PER_MINUTE=20`, `MATRIQ_EXPORTS_PER_MINUTE=20` (allowed range 1–120) |
 | Logs | `PYTHONUNBUFFERED=1` |
 
@@ -198,8 +211,9 @@ durable option. See [Render disks](https://render.com/docs/disks). The configure
 absolute path is required by the app; confirming that it is an actual persistent
 mount remains the operator's responsibility.
 
-No local database is automatically transferred to Render. Start with a dedicated
-synthetic cloud database and import reviewed synthetic fixtures, or plan a separate
+No local database is automatically transferred to Render. Fresh explicit
+ephemeral-demo databases seed the shipped synthetic CSV once. Durable databases
+still require explicit imports. Use a dedicated synthetic cloud DB, or plan a separate
 authorized transfer. Do not point a public demonstration at real procurement data.
 Shared access is not an invitation to load confidential material catalogues.
 
@@ -227,8 +241,8 @@ SQLite integrity `ok`, no foreign-key violations. The manifest comparison is sav
 in ignored `test-results/targeted-readiness/live-preservation.json`. `pip check`,
 compilation and `git diff --check` also passed. No failing test remains.
 
-The remaining gates are actual Linux CI execution, provisioning the paid disk
-and secret/origin settings, off-host backup scheduling and cloud restart/capacity
+The remaining gates are actual Linux CI execution, provisioning secret/origin
+settings, a paid disk/off-host backups if durability is needed, and cloud restart/capacity
 verification. A shared Basic secret plus in-process limits is suitable for a
 bounded synthetic demonstration, not enterprise identity, roles or a distributed
 rate-limiting/WAF system. Operator-managed secret rotation and synthetic-data

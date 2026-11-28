@@ -17,6 +17,7 @@ from time import monotonic
 from urllib.parse import urlsplit
 
 from starlette.responses import JSONResponse
+from backend.runtime import ephemeral_demo_enabled, ephemeral_database_path
 
 
 def loopback_transport(scope):
@@ -50,6 +51,7 @@ class AccessSettings:
     origin:str|None=None
     write_limit:int=20
     export_limit:int=20
+    ephemeral_demo:bool=False
 
     @classmethod
     def from_environment(cls):
@@ -59,6 +61,9 @@ class AccessSettings:
         render=bool(os.environ.get('RENDER') or os.environ.get('RENDER_SERVICE_ID'))
         password=os.environ.get('MATRIQ_DEMO_PASSWORD','')
         protected=render or mode=='protected' or bool(password)
+        ephemeral=ephemeral_demo_enabled()
+        if ephemeral and not protected:
+            raise ValueError('Ephemeral demo storage requires protected mode and synthetic data.')
         if not protected:return cls(False)
         if os.environ.get('MATRIQ_SYNTHETIC_DEMO')!='true':
             raise ValueError('Protected mode requires MATRIQ_SYNTHETIC_DEMO=true. Use synthetic records only.')
@@ -74,7 +79,9 @@ class AccessSettings:
             try:local=ipaddress.ip_address(host).is_loopback
             except ValueError:local=host in ('localhost','testserver')
             if render or not local:raise ValueError('Public protected origins must use HTTPS.')
-        if render:
+        if ephemeral:
+            ephemeral_database_path()
+        elif render:
             configured_db=os.environ.get('MATRIQ_DB_PATH','')
             if not configured_db or not Path(configured_db).is_absolute():
                 raise ValueError('Render requires an explicit absolute MATRIQ_DB_PATH on a persistent disk.')
@@ -84,7 +91,7 @@ class AccessSettings:
             except ValueError:raise ValueError(name+' must be an integer from 1 to 120.') from None
             if not 1<=limit<=120:raise ValueError(name+' must be an integer from 1 to 120.')
             limits.append(limit)
-        return cls(True,username.encode(),hashlib.sha256(password.encode()).digest(),origin,*limits)
+        return cls(True,username.encode(),hashlib.sha256(password.encode()).digest(),origin,*limits,ephemeral)
 
 
 class DemoAccessMiddleware:

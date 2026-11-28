@@ -159,7 +159,11 @@
     $('registry-loading').hidden = false;
     showNotice('global-error', '');
     syncBusyControls();
-    const results = await Promise.allSettled([api('/api/health'), api('/api/stats'), loadMaterials(), api('/api/normalization/stats')]);
+    const results = await Promise.allSettled([api('/api/health'), api('/api/stats'), loadMaterials(), api('/api/normalization/stats'), api('/api/runtime')]);
+    const storageNotice = $('storage-warning');
+    const runtime = results[4].status === 'fulfilled' ? results[4].value : null;
+    storageNotice.hidden = !runtime?.ephemeral_storage;
+    storageNotice.textContent = runtime?.ephemeral_storage ? runtime.message : '';
     connection(results[0].status === 'fulfilled' && results[0].value.status === 'ok');
     state.stats = results[1].status === 'fulfilled' ? results[1].value : null;
     state.loaded = results[2].status === 'fulfilled';
