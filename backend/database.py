@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from backend.migrations import migrate_normalization
+from backend.services.day3_schema import migrate_day3
 
 # Keep the Day 1 JSON contract stable, even when the table acquires new columns.
 ORIGINAL_COLUMNS = ("id", "source_cpse", "source_material_code", "description", "category", "uom",
@@ -49,6 +50,7 @@ def initialize(db_path: Path) -> None:
             )
         """)
         migrate_normalization(connection)
+        migrate_day3(connection)
 
 
 def insert_materials(db_path: Path, records: list[dict], filename: str, timestamp: str) -> None:
@@ -88,6 +90,8 @@ def get_stats(db_path: Path) -> dict:
                    COUNT(DISTINCT source_cpse) AS total_cpses
             FROM materials
         """).fetchone()
+        candidates = connection.execute(
+            "SELECT COUNT(*) AS n, SUM(status = 'blocked') AS blocked FROM match_candidates").fetchone()
         categories = connection.execute("""
             SELECT category, COUNT(*) AS count FROM materials
             GROUP BY category ORDER BY category
@@ -95,6 +99,7 @@ def get_stats(db_path: Path) -> dict:
     return {
         **dict(totals),
         "by_category": [dict(row) for row in categories],
-        "ai_matches": None,
-        "conflicts": None,
+        # null until matching has actually run; never an estimate.
+        "ai_matches": candidates["n"] or None,
+        "conflicts": candidates["blocked"] if candidates["n"] else None,
     }

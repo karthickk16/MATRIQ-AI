@@ -1,12 +1,16 @@
-# MATRIQ AI — Day 1 and Day 2
+# MATRIQ AI — Day 1, Day 2 and Day 3
+
+Day 3 adds semantic matching, conflict detection, the approval queue, CNMC
+generation, legacy code mapping and procurement intelligence, plus the new
+cyber-brutalist frontend. See [the Day 3 guide](DAY3_MATCHING.md).
 
 Day 2 now adds deterministic normalization and source-backed technical attribute
 extraction. See [the Day 2 implementation guide](DAY2_NORMALIZATION.md) and
 [final audit report](DAY2_AUDIT_REPORT.md). The Day 1 notes below describe
 the preserved original import/dashboard functionality.
 
-A small FastAPI and SQLite backend for SIH26099. It imports material catalogues;
-AI matching and conflict detection are not implemented. Their statistics are JSON `null`.
+A small FastAPI and SQLite backend for SIH26099. It imports material catalogues.
+AI matching and conflict detection arrive in Day 3; their statistics stay JSON `null` until matching has run.
 
 ## Run in VS Code (PowerShell)
 

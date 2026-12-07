@@ -36,6 +36,7 @@ data/*
 !data/test_materials.csv
 !data/sample_materials.xlsx
 !data/ground_truth_pairs.csv
+!data/sample_inventory.csv
 !data/README.md
 !data/DATASET_METADATA.json
 node_modules/

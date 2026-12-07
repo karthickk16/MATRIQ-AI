@@ -26,11 +26,11 @@ class ImportBodyLimit:
 
     async def __call__(self, scope, receive, send):
         path = scope.get("path", "").rstrip("/")
-        if scope["type"] != "http" or scope["method"] != "POST" or path not in ("/api/import", "/api/normalize"):
+        if scope["type"] != "http" or scope["method"] != "POST" or path not in ("/api/import", "/api/normalize", "/api/inventory/import"):
             return await self.app(scope, receive, send)
         body = bytearray()
         # Allow modest multipart headers in addition to the 5 MB file itself.
-        limit = MAX_UPLOAD_BYTES + 64 * 1024 if path == "/api/import" else 64 * 1024
+        limit = MAX_UPLOAD_BYTES + 64 * 1024 if path in ("/api/import", "/api/inventory/import") else 64 * 1024
         while True:
             message = await receive()
             if message["type"] == "http.disconnect":
@@ -61,7 +61,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="MATRIQ AI — Day 1", lifespan=lifespan)
+app = FastAPI(title="MATRIQ AI", lifespan=lifespan)
 app.add_middleware(ImportBodyLimit)
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
@@ -148,3 +148,150 @@ async def import_file(request: Request, file: UploadFile = File(...)):
         raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
     finally:
         await file.close()
+
+
+# ---------------------------------------------------------------------------
+# Day 3: matching, review, CNMC, legacy mapping and procurement intelligence
+# ---------------------------------------------------------------------------
+from typing import Literal  # noqa: E402
+
+from backend.services import cnmc as cnmc_service  # noqa: E402
+from backend.services import matching as matching_service  # noqa: E402
+from backend.services import procurement as procurement_service  # noqa: E402
+
+
+class MatchRunRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    top_k: int = Field(default=matching_service.TOP_K, ge=1, le=50, strict=True)
+    auto_approve: bool = Field(default=True, strict=True)
+
+
+class DecisionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["approve", "reject"]
+    reviewer: str = Field(default="data.steward", min_length=1, max_length=80)
+    comment: str | None = Field(default=None, max_length=2000)
+
+
+class BulkDecisionRequest(DecisionRequest):
+    ids: list[int] = Field(min_length=1, max_length=1000)
+
+
+@app.get("/api/matching/config")
+def matching_config():
+    return {"version": matching_service.MATCHING_VERSION,
+            "weights": {"semantic": matching_service.W_SEMANTIC, "attribute": matching_service.W_ATTRIBUTE,
+                        "evidence": matching_service.W_EVIDENCE},
+            "thresholds": {"auto": matching_service.AUTO_THRESHOLD, "manual": matching_service.MANUAL_THRESHOLD},
+            "top_k": matching_service.TOP_K,
+            "embeddings": matching_service.Embedder().backend}
+
+
+@app.post("/api/matching/run")
+def matching_run(request: Request, options: MatchRunRequest | None = Body(default=None)):
+    """Steps 4-9, then auto-maps pairs at >= 97% with nothing left open."""
+    options = options or MatchRunRequest()
+    result = matching_service.run_matching(request.app.state.db_path, k=options.top_k)
+    result["auto_approved"] = cnmc_service.auto_approve(request.app.state.db_path) if options.auto_approve else 0
+    return result
+
+
+@app.get("/api/matching/candidates")
+def matching_candidates(request: Request,
+                        status: Literal["pending", "blocked", "approved", "auto_approved", "rejected"] | None = None,
+                        route: Literal["auto", "manual", "expert"] | None = None,
+                        limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)):
+    return cnmc_service.list_candidates(request.app.state.db_path, status, route, limit, offset)
+
+
+@app.get("/api/matching/candidates/{candidate_id}")
+def matching_candidate(request: Request, candidate_id: int = PathParameter(gt=0, le=2**63 - 1)):
+    result = cnmc_service.get_candidate(request.app.state.db_path, candidate_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Candidate not found.")
+    return result
+
+
+@app.post("/api/matching/candidates/bulk")
+def matching_bulk(request: Request, body: BulkDecisionRequest):
+    done, errors = [], []
+    for candidate_id in body.ids:
+        try:
+            done.append(cnmc_service.decide(request.app.state.db_path, candidate_id, body.action, body.reviewer, body.comment))
+        except (LookupError, cnmc_service.DecisionError) as exc:
+            errors.append({"id": candidate_id, "detail": str(exc)})
+    return {"done": done, "errors": errors}
+
+
+@app.post("/api/matching/candidates/{candidate_id}/decision")
+def matching_decide(request: Request, body: DecisionRequest, candidate_id: int = PathParameter(gt=0, le=2**63 - 1)):
+    try:
+        return cnmc_service.decide(request.app.state.db_path, candidate_id, body.action, body.reviewer, body.comment)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except cnmc_service.DecisionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.post("/api/cnmc/finalize")
+def cnmc_finalize(request: Request):
+    """Issue a CNMC to every normalized material with no open candidate (unique items)."""
+    return {"created": cnmc_service.finalize_unique(request.app.state.db_path)}
+
+
+@app.get("/api/cnmc")
+def cnmc_list(request: Request, q: str | None = Query(None, max_length=100),
+              limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0)):
+    return cnmc_service.list_cnmc(request.app.state.db_path, q, limit, offset)
+
+
+@app.get("/api/cnmc/{code}")
+def cnmc_detail(request: Request, code: str = PathParameter(max_length=40)):
+    result = cnmc_service.get_cnmc(request.app.state.db_path, code)
+    if result is None:
+        raise HTTPException(status_code=404, detail="CNMC not found.")
+    return result
+
+
+@app.get("/api/legacy-map")
+def legacy_mapping(request: Request, limit: int = Query(500, ge=1, le=5000), offset: int = Query(0, ge=0)):
+    return cnmc_service.legacy_map(request.app.state.db_path, limit, offset)
+
+
+@app.get("/api/lookup")
+def legacy_lookup(request: Request, cpse: str = Query(min_length=1, max_length=100),
+                  code: str = Query(min_length=1, max_length=100)):
+    result = cnmc_service.lookup(request.app.state.db_path, cpse, code)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Legacy code not found.")
+    return result
+
+
+@app.post("/api/inventory/import", status_code=201)
+async def inventory_import(request: Request, file: UploadFile = File(...)):
+    try:
+        content = await file.read(MAX_UPLOAD_BYTES + 1)
+        filename = (file.filename or "").replace("\\", "/").rsplit("/", 1)[-1]
+        if not filename.lower().endswith(".csv"):
+            raise ImportValidationError("Inventory snapshots must be .csv files.", 415)
+        records = await run_in_threadpool(procurement_service.parse_inventory, content)
+        return await run_in_threadpool(procurement_service.import_inventory, request.app.state.db_path, records, filename)
+    except ImportValidationError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+    finally:
+        await file.close()
+
+
+@app.get("/api/procurement/insights")
+def procurement_insights(request: Request):
+    return procurement_service.insights(request.app.state.db_path)
+
+
+@app.get("/api/overview")
+def overview(request: Request):
+    return procurement_service.overview(request.app.state.db_path)
+
+
+@app.get("/api/audit")
+def audit_log(request: Request, limit: int = Query(100, ge=1, le=1000)):
+    return cnmc_service.recent_audit(request.app.state.db_path, limit)

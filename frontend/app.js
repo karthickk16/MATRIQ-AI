@@ -4,12 +4,9 @@
   const $ = (id) => document.getElementById(id);
   const number = new Intl.NumberFormat();
   const state = { materials: [], stats: null, normalizationStats: null, page: 1, size: 20, comparisonPage: 1, file: null, uploading: false, refreshing: false, normalizing: false, loaded: false, drawerRequest: 0, drawerOpener: null };
-  const planned = {
-    matching: ['AI Matching', 'Find the same material, across catalogues.', 'A future matching workflow will compare material descriptions and specifications across sources.'],
-    conflicts: ['Conflict Detection', 'Keep specification differences in view.', 'A future detection workflow will surface differences in grades, sizes, pressure ratings and other technical attributes.'],
-    approvals: ['Approval Queue', 'Give every decision a human review.', 'A future approval workflow will let reviewers assess material suggestions and record their decisions.'],
-    analytics: ['Analytics & Reports', 'Turn your catalogue into a clearer picture.', 'Extended analytics and downloadable reports are planned. Current material and source counts are available on the dashboard.'],
-  };
+  // Day 3 pages are rendered by day3.js; this file owns routing and Day 1/2 behaviour.
+  const titles = { dashboard: 'Dashboard', import: 'Import Materials', registry: 'Material Registry', normalization: 'Data Normalization',
+    matching: 'AI Matching', conflicts: 'Conflict Detection', approvals: 'Approval Queue', analytics: 'CNMC & Procurement' };
 
   // Always create text nodes for API values. Imported content is never HTML.
   function element(tag, className, text) {
@@ -130,7 +127,7 @@
       const row = element('div', 'source-item');
       const total = element('span', 'source-total', number.format(count));
       total.append(element('small', '', count === 1 ? 'material' : 'materials'));
-      row.append(element('span', 'source-avatar', name.slice(0, 2).toUpperCase()), element('span', 'source-name', name), total);
+      row.append(element('span', 'source-avatar', (String(name).replace(/^CPSE[\s_-]*/i, '') || String(name)).slice(0, 2).toUpperCase()), element('span', 'source-name', name), total);
       $('source-list').append(row);
     });
     if (!sources.size) $('source-list').append(element('p', 'empty-copy', state.loaded ? 'Your imported sources will appear here.' : 'Source data is unavailable.'));
@@ -185,6 +182,7 @@
     renderRegistry();
     renderComparisons();
     syncBusyControls();
+    window.dispatchEvent(new CustomEvent('matriq:refreshed', { detail: { stats: state.stats, normalization: state.normalizationStats, connected: results[0].status === 'fulfilled' } }));
     return ok;
   }
   function closeMenu() {
@@ -197,18 +195,12 @@
   }
   function route() {
     let page = location.hash.slice(1) || 'dashboard';
-    if (!['dashboard', 'import', 'registry', 'normalization', ...Object.keys(planned)].includes(page)) page = 'dashboard';
-    ['dashboard', 'import', 'registry', 'normalization', 'planned'].forEach((name) => $(`page-${name}`).hidden = true);
-    const isPlanned = Boolean(planned[page]);
-    $(`page-${isPlanned ? 'planned' : page}`).hidden = false;
-    const title = isPlanned ? planned[page][0] : { dashboard: 'Dashboard', import: 'Import Materials', registry: 'Material Registry', normalization: 'Data Normalization' }[page];
+    if (!titles[page]) page = 'dashboard';
+    Object.keys(titles).forEach((name) => $(`page-${name}`).hidden = name !== page);
+    const title = titles[page];
     $('breadcrumb-current').textContent = title;
     document.title = `${title} · MATRIQ AI`;
-    if (isPlanned) {
-      $('planned-title').textContent = title;
-      $('planned-heading').textContent = planned[page][1];
-      $('planned-description').textContent = planned[page][2];
-    }
+    window.dispatchEvent(new CustomEvent('matriq:route', { detail: { page } }));
     document.querySelectorAll('.nav-item').forEach((link) => {
       const active = link.dataset.page === page;
       link.classList.toggle('active', active);
@@ -564,6 +556,7 @@
     selectFile(event.dataTransfer.files[0]);
   });
   $('upload-form').addEventListener('submit', importFile);
+  window.MATRIQ = { refresh, api };
   route();
   refresh();
 })();
