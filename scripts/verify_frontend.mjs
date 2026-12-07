@@ -80,10 +80,12 @@ try {
   report.push('Drag-and-drop works; imported HTML is rendered as literal text and never executed.');
   for (const name of ['matching', 'conflicts', 'approvals', 'analytics']) {
     await page.locator(`nav [data-page="${name}"]`).click();
-    await expect(page.locator('#page-planned')).toBeVisible();
-    await expect(page.locator('.planned-badge')).toHaveText('Planned feature');
+    await expect(page.locator(`#page-${name}`)).toBeVisible();
   }
-  report.push('All four future navigation items show explicit planned-feature pages.');
+  // Matching has not been run in this test, so Day 3 pages show empty states, never invented results.
+  await page.locator('nav [data-page="matching"]').click();
+  await expect(page.locator('#match-empty')).toBeVisible();
+  report.push('All four Day 3 navigation items open their pages; with no matching run they show empty states.');
   await page.locator('nav [data-page="dashboard"]').click();
   await page.screenshot({ path: `${output}/.frontend-desktop.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });

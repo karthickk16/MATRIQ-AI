@@ -208,10 +208,11 @@ try {
   await page.screenshot({ path: `${output}/attributes-mobile.png` });
   await page.locator('#close-attributes').click();
   await visit('matching');
-  await expect(page.locator('.planned-badge')).toHaveText('Planned feature');
+  await expect(page.locator('#page-matching')).toBeVisible();
   await visit('conflicts');
-  await expect(page.locator('.planned-badge')).toHaveText('Planned feature');
-  checks.push('390px normalization page, registry and attribute drawer fit the viewport; Day 3 matching/conflict pages remain planned.');
+  await expect(page.locator('#page-conflicts')).toBeVisible();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  checks.push('390px normalization page, registry and attribute drawer fit the viewport; Day 3 matching/conflict pages open.');
   const bulkForm = new FormData();
   const bulkCsv = 'source_cpse,source_material_code,description\n' + Array.from({ length: 1001 }, (_, index) => `CPSE-BULK,${String(index).padStart(6, '0')},IND MTR 7.5KW 415V\n`).join('');
   bulkForm.append('file', new Blob([bulkCsv], { type: 'text/csv' }), 'synthetic-bulk.csv');
