@@ -1,0 +1,18 @@
+{
+  "liveServer.settings.ignoreFiles": [
+    ".vscode/**",
+    "**/*.scss",
+    "**/*.sass",
+    "**/*.ts",
+    "data/**",
+    "**/*.db",
+    "**/*.db-journal",
+    "**/*.db-wal",
+    "**/*.db-shm",
+    "backend/**",
+    "tests/**",
+    "test-results/**",
+    "node_modules/**",
+    "**/__pycache__/**"
+  ]
+}

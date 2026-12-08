@@ -4,6 +4,8 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // Empty when FastAPI serves the page; the backend URL when opened via Live Server.
+  const API_BASE = (document.querySelector('meta[name="matriq-api-base"]') || {}).content || '';
   const num = new Intl.NumberFormat('en-IN');
   const inr = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', notation: 'compact', maximumFractionDigits: 1 });
   const inrFull = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -27,7 +29,7 @@
     return svg;
   }
   async function api(path, options = {}) {
-    const response = await fetch(path, options);
+    const response = await fetch(API_BASE + path, options);
     let body = null;
     try { body = await response.json(); } catch { /* handled below */ }
     if (!response.ok) {

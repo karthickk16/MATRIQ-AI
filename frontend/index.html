@@ -9,22 +9,37 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23D4FF1A'/%3E%3Cpath d='M8 30V10h6v6h4v-6h6v20h-6v-8h-4v8z' fill='%230B0C0A'/%3E%3Crect x='28' y='24' width='6' height='6' fill='%230B0C0A'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/app.js" defer></script>
-  <script src="/static/day3.js" defer></script>
+  <meta name="matriq-api-base" content="http://127.0.0.1:8000">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="day3.js" defer></script>
 </head>
 <body>
   <script>
-    /* Opened by double-clicking index.html (file://)? The app needs the FastAPI server. */
-    if (location.protocol === "file:") {
-      document.documentElement.innerHTML = '<body style="margin:0;min-height:100vh;background:#0b0c0a;color:#e8eae2;font:15px/1.7 Consolas,monospace;display:grid;place-items:center">'
-        + '<main style="max-width:640px;padding:40px;border:1px solid #d4ff1a">'
-        + '<p style="color:#d4ff1a;margin:0 0 8px">/ERR // SERVER_NOT_RUNNING</p>'
-        + '<h1 style="margin:0 0 16px;font-size:28px">MATRIQ AI must be opened through the server</h1>'
-        + '<p>This file was opened directly from disk, so the styles and data cannot load.</p>'
-        + '<p>1. Open a terminal in the project folder.<br>2. Run: <b style="color:#d4ff1a">uvicorn backend.main:app</b><br>3. Open <b style="color:#d4ff1a">http://127.0.0.1:8000</b> in your browser.</p>'
-        + '</main></body>';
-      throw new Error("MATRIQ AI: open http://127.0.0.1:8000 instead of the file.");
+    /* Help screen for when the page cannot reach the FastAPI backend
+       (opened by double-click, or via VS Code Live Server without uvicorn running). */
+    window.MATRIQ_SERVER_HELP = function (reason) {
+      if (document.getElementById('server-help')) return;
+      var box = document.createElement('div');
+      box.id = 'server-help';
+      box.setAttribute('role', 'alertdialog');
+      box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#0b0c0a;color:#e8eae2;font:15px/1.7 Consolas,monospace;display:grid;place-items:center;padding:20px';
+      box.innerHTML = '<main style="max-width:680px;padding:36px;border:1px solid #d4ff1a">'
+        + '<p style="color:#d4ff1a;margin:0 0 8px">/ERR // BACKEND_NOT_RUNNING</p>'
+        + '<h1 style="margin:0 0 16px;font-size:26px">Start the MATRIQ AI backend first</h1>'
+        + '<p id="server-help-reason"></p>'
+        + '<p>1. In VS Code open a terminal: <b>Terminal → New Terminal</b> (in the folder that has <b>backend</b> and <b>frontend</b>).<br>'
+        + '2. Run: <b style="color:#d4ff1a">python -m uvicorn backend.main:app</b><br>'
+        + '3. Leave that terminal open, then come back here and press <b style="color:#d4ff1a">Retry</b>.</p>'
+        + '<button type="button" onclick="location.reload()" style="margin-top:12px;background:#d4ff1a;color:#0b0c0a;border:0;padding:10px 22px;font:700 14px Consolas,monospace;cursor:pointer">RETRY</button>'
+        + '</main>';
+      document.body.appendChild(box);
+      document.getElementById('server-help-reason').textContent = reason;
+    };
+    if (location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', function () {
+        window.MATRIQ_SERVER_HELP('This file was opened directly from disk. Open it with Live Server (right-click index.html → Open with Live Server) or at http://127.0.0.1:8000 instead.');
+      });
     }
   </script>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -71,7 +86,7 @@
     </nav>
     <div class="sys-time" aria-label="System time"><span>SYS_TIME</span><strong id="sys-clock">--:--:--</strong><span id="sys-zone">IST</span></div>
     <a href="#matching" class="cta" id="header-cta">Run pipeline<svg class="icon"><use href="#i-ne"/></svg></a>
-    <div class="sidebar-bottom"><div class="demo-note"><span class="demo-mark">S</span><div>Synthetic Data Mode<small>Development &amp; demonstration</small></div></div><a href="/docs" target="_blank" rel="noopener" class="docs-link">API documentation <span>↗</span></a></div>
+    <div class="sidebar-bottom"><div class="demo-note"><span class="demo-mark">S</span><div>Synthetic Data Mode<small>Development &amp; demonstration</small></div></div><a href="/docs" target="_blank" rel="noopener" class="docs-link" id="docs-link">API documentation <span>↗</span></a></div>
   </aside>
   <div class="rail" aria-hidden="true"><span class="rail-dots">⋮</span><span class="rail-bar"></span><span class="rail-bar short"></span><span class="rail-text">SIH26099 // MATERIAL INTELLIGENCE</span><span class="rail-year">2026</span><span class="rail-bar"></span></div>
   <div class="app-shell">

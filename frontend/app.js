@@ -1,7 +1,10 @@
-/* The API is on the same origin as this page; no CORS setup or API keys needed. */
+/* Served by FastAPI the API is same-origin; opened via Live Server it calls
+   http://127.0.0.1:8000 (the backend allows local origins via CORS). */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
+  // Empty when FastAPI serves the page; the backend URL when opened via Live Server.
+  const API_BASE = (document.querySelector('meta[name="matriq-api-base"]') || {}).content || '';
   const number = new Intl.NumberFormat();
   const state = { materials: [], stats: null, normalizationStats: null, page: 1, size: 20, comparisonPage: 1, file: null, uploading: false, refreshing: false, normalizing: false, loaded: false, drawerRequest: 0, drawerOpener: null };
   // Day 3 pages are rendered by day3.js; this file owns routing and Day 1/2 behaviour.
@@ -28,7 +31,7 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), options.method === 'POST' ? 120000 : 30000);
     try {
-      const response = await fetch(path, { ...options, signal: controller.signal });
+      const response = await fetch(API_BASE + path, { ...options, signal: controller.signal });
       let body;
       try { body = await response.json(); }
       catch { throw new Error(`The backend returned an unreadable response (HTTP ${response.status}). Refresh the data before retrying.`); }
@@ -162,7 +165,9 @@
     showNotice('global-error', '');
     syncBusyControls();
     const results = await Promise.allSettled([api('/api/health'), api('/api/stats'), loadMaterials(), api('/api/normalization/stats')]);
-    connection(results[0].status === 'fulfilled' && results[0].value.status === 'ok');
+    const online = results[0].status === 'fulfilled' && results[0].value.status === 'ok';
+    connection(online);
+    if (!online && API_BASE && window.MATRIQ_SERVER_HELP) window.MATRIQ_SERVER_HELP(`This page is open in Live Server, but the backend at ${API_BASE} is not answering.`);
     state.stats = results[1].status === 'fulfilled' ? results[1].value : null;
     state.loaded = results[2].status === 'fulfilled';
     state.materials = state.loaded ? results[2].value : [];
@@ -558,5 +563,6 @@
   $('upload-form').addEventListener('submit', importFile);
   window.MATRIQ = { refresh, api };
   route();
+  if (API_BASE && $('docs-link')) $('docs-link').href = API_BASE + '/docs';
   refresh();
 })();

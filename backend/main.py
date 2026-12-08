@@ -10,7 +10,8 @@ from fastapi import Body, FastAPI, File, HTTPException, Path as PathParameter, Q
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse
-from fastapi.responses import FileResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend import database
@@ -63,6 +64,14 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MATRIQ AI", lifespan=lifespan)
 app.add_middleware(ImportBodyLimit)
+# Lets the frontend run from VS Code Live Server (e.g. http://127.0.0.1:5500)
+# while calling this API. Only local origins are allowed.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
@@ -74,9 +83,15 @@ async def database_error_handler(request: Request, exc: sqlite3.Error):
     return JSONResponse(status_code=500, content={"detail": "A database error occurred. Please try again."})
 
 
-@app.get("/", response_class=FileResponse)
+@app.get("/", response_class=HTMLResponse)
 def home():
-    return FileResponse(FRONTEND_DIR / "index.html")
+    # index.html uses relative asset paths so it also works in Live Server.
+    # When served here, point them at /static and use same-origin API calls.
+    html = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
+    html = html.replace('content="http://127.0.0.1:8000"', 'content=""', 1)
+    for asset in ("style.css", "app.js", "day3.js"):
+        html = html.replace(f'="{asset}"', f'="/static/{asset}"')
+    return HTMLResponse(html)
 
 
 @app.get("/api/health")
