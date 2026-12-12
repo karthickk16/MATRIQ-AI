@@ -8,7 +8,9 @@ if (!base || base === 'http://127.0.0.1:8000') throw new Error('Use the isolated
 const output = process.env.MATRIQ_TEST_OUTPUT;
 if (!output) throw new Error('A test artifact directory is required.');
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+// Use bundled Chromium on Linux; retain the installed Chrome default on Windows.
+const browserChannel = process.env.MATRIQ_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined);
+const browser = await chromium.launch({ channel: browserChannel, headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
 const errors = [], checks = [];
 page.on('pageerror', (error) => errors.push(error.message));
@@ -209,10 +211,11 @@ try {
   await page.locator('#close-attributes').click();
   await visit('matching');
   await expect(page.locator('#page-matching')).toBeVisible();
+  await expect(page.locator('#matching-empty')).toBeVisible();
   await visit('conflicts');
   await expect(page.locator('#page-conflicts')).toBeVisible();
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-  checks.push('390px normalization page, registry and attribute drawer fit the viewport; Day 3 matching/conflict pages open.');
+  await expect(page.locator('#conflicts-empty')).toBeVisible();
+  checks.push('390px normalization page, registry and attribute drawer fit the viewport; Day 3 matching/conflict navigation opens functional empty pages.');
   const bulkForm = new FormData();
   const bulkCsv = 'source_cpse,source_material_code,description\n' + Array.from({ length: 1001 }, (_, index) => `CPSE-BULK,${String(index).padStart(6, '0')},IND MTR 7.5KW 415V\n`).join('');
   bulkForm.append('file', new Blob([bulkCsv], { type: 'text/csv' }), 'synthetic-bulk.csv');

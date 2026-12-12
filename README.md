@@ -1,16 +1,137 @@
-# MATRIQ AI — Day 1, Day 2 and Day 3
+# MATRIQ AI — Days 1–4
 
-Day 3 adds semantic matching, conflict detection, the approval queue, CNMC
-generation, legacy code mapping and procurement intelligence, plus the new
-cyber-brutalist frontend. See [the Day 3 guide](DAY3_MATCHING.md).
+**Render Free protected synthetic demo (28 November 2026):** use the
+[single complete environment configuration](FREE_TIER_DEMO.md).
+Explicit `MATRIQ_EPHEMERAL_DEMO=true` confines SQLite to temporary storage and
+atomically seeds the existing 100-row synthetic CSV only in a fresh database.
+The site warns that cloud data can reset. Authentication and validation remain
+enabled; safe startup logs contain password lengths and flags, never credentials.
+Without the opt-in, existing database behavior and local data are preserved.
+Current regression result: **448 passed, 0 failed in 246.87 seconds**, including
+six real-browser workflows. The generated-secret Render-style probe seeded and
+normalized 100 records and retained exactly 100 after restart; all live table
+hashes remained unchanged (202 materials). See the
+[current audit](RENDER_CONFIGURATION_AUDIT.md) for measured results and limitations.
+
+Previous Render configuration audit:
+Verification: **424 passed, 0 failed in 196.16 seconds**, including five browser
+workflows and 21 new configuration tests. Generated-secret startup/authentication,
+100-row synthetic import/normalization and same-file restart persistence passed
+with an isolated temporary database. Live table hashes remained unchanged.
+Protected mode requires the synthetic acknowledgment, a valid secret and origin,
+an explicit writable absolute database path, and valid request limits. Startup
+creates schema only unless explicit ephemeral-demo seeding is enabled. Free
+storage is disposable; persistent history requires a mounted paid disk. No deployment was performed.
+
+Previous targeted deployment-readiness check: **403 tests passed, 0 failed in 180.47
+seconds**, including all five browser workflows. See
+[the current readiness report](DEPLOYMENT_READINESS.md) for exact protected-demo
+and Render commands. Server-side demo login now protects public UI/APIs, writes
+and exports have origin/request limits, and local development is loopback-only.
+Render fails closed if credentials, synthetic acknowledgment or an absolute DB
+path are missing outside explicit ephemeral mode. **Use protected settings and a
+passing Linux CI run.** A disposable Free demonstration is explicitly supported;
+durable history requires persistent storage. No deployment was performed; live records are unchanged.
+
+The five Day 4 pages are functional. If an old tab still shows Planned labels,
+open the Uvicorn URL and press Ctrl+Shift+R. JS/CSS URLs are versioned and responses
+now use no-store. A fresh browser verified the local Approval Queue, Unified
+Materials, Analytics & Reports, Audit History and Export Center without errors.
+
+The [earlier pre-deployment audit](PREDEPLOYMENT_AUDIT.md) records the baseline;
+the linked current report distinguishes completed protections from remaining
+native-Linux and operational gates. `.env.example` documents settings; the app
+does not automatically load `.env` files. Reviewer identities are still demo
+attribution, and all public demonstration data must be synthetic.
+
+Day 4 adds persistent human review, transactionally generated unified codes,
+database-driven analytics and safe CSV/XLSX exports. See the
+[Day 4 architecture and API guide](DAY4_IMPLEMENTATION_GUIDE.md) and
+[completion report](DAY4_COMPLETION_REPORT.md). All source records are preserved.
+The website now includes Approval Queue, Unified Materials, Analytics & Reports,
+Audit History and Export Center. See [the Day 4 frontend guide](DAY4_FRONTEND.md).
+Day 4 audit result: **370 tests passed, 0 failed in 87.14 seconds**, including all
+four browser workflows. See [the complete Day 4 audit](DAY4_AUDIT_REPORT.md).
+The live 202 records are two imports of the same 100-row sample plus a two-row
+test upload. Repeat uploads and broad top-k retrieval inflate row-pair conflict
+counts; source records and critical conflict protections were preserved.
+Try the APIs at <http://127.0.0.1:8000/docs>.
+Reviewer names and evidence references
+are demo attestations, not authenticated identities or verified certificates.
+
+Historical Day 3 audit rerun: **303 tests passed in 52.08 seconds**, including all
+three browser workflows. Evaluation inputs, code, split and metrics reproduced
+the previous audit. See [the audit report](DAY3_AUDIT_REPORT.md) for current
+verification artifacts, limitations and the unchanged synthetic-only findings.
+
+The [complete Day 3 audit](DAY3_AUDIT_REPORT.md),
+[measured synthetic evaluation](DAY3_EVALUATION_REPORT.md) and
+[implementation guide](DAY3_IMPLEMENTATION_GUIDE.md) document the current
+architecture, test results and limitations. The evaluator reports retrieval
+separately from duplicate recommendations and never treats unlabelled pairs as
+negative examples. Its group-disjoint split is retrospective: these small
+authored fixtures were already seen during development, so there is no claim of
+blind held-out or real-world industrial accuracy.
+
+```powershell
+# Uses only disposable databases; saves measured JSON and a Markdown report.
+.\.venv\Scripts\python.exe scripts/evaluate_matching.py
+# Optional validated configuration and explicit deterministic split seed:
+# .\.venv\Scripts\python.exe scripts/evaluate_matching.py --config matching-config.json --seed 26099
+```
+
+At the audited defaults, all 32 labelled pairs were retrieved. On that labelled
+subset, duplicate recommendations had TP=3, FP=0, FN=13: precision 100% from only
+3 labelled recommendations, recall 18.75%, F1 0.315789. Twelve equivalent pairs
+required manual review; one fell below the text threshold. All 16 authored
+conflicts were detected. Three additional duplicate recommendations are
+unlabelled, so overall recommendation precision is unknown. These measurements
+describe synthetic fixtures, not deployment accuracy. See the reports for
+group-split results, actual configuration, processing times and uncertainty.
+
+Day 3 now provides a persisted, explainable hybrid matching backend. It combines
+TF-IDF cosine and RapidFuzz token-sort similarity with source-backed technical
+validation. Known conflicts override text similarity; missing or ambiguous
+critical specifications require review. Scores are similarity, not confidence.
+See [the Day 3 architecture/API guide](DAY3_MATCHING.md) and
+[backend completion report](DAY3_COMPLETION_REPORT.md). The website now also has
+functional AI Matching and Conflict Detection pages; see
+[the frontend guide and verification](DAY3_FRONTEND.md). Dashboard counts use
+actual completed-run results and explicitly identify stale snapshots. The backend
+is also available through Swagger and these APIs:
+
+| Method | Day 3 endpoint | Result |
+| --- | --- | --- |
+| POST | `/api/matching/run` | Persist a normalized-record snapshot run; optional weights, thresholds, top-k and limits. |
+| GET | `/api/matching/stats` | Actual stored counts, run status, configuration, exclusions and staleness. |
+| GET | `/api/matches` | Paginated candidates with classification, category, source and run filters. |
+| GET | `/api/matches/{id}` | Score breakdown, original/normalized snapshots, technical evidence and explanation. |
+| GET | `/api/conflicts` | Paginated specification conflicts with category/source/run filters. |
+
+Default score: `0.50 * cosine_similarity + 0.50 * rapidfuzz_similarity`, both on
+a 0–100 scale; thresholds are 85 (high) and 65 (general candidate). Candidate
+retrieval unions bounded sparse cosine and fuzzy top-k neighbours, across sources
+by default. A cross-process lock prevents overlapping runs, candidates publish
+atomically, and fingerprints mark historical results stale after material changes.
+No original material is merged/deleted. Day 4 adds explicit approval and separate
+source mappings; matching itself never approves or generates unified codes.
+
+```powershell
+# After importing and normalizing records; these POST requests persist results.
+Invoke-RestMethod -Method Post http://127.0.0.1:8000/api/matching/run
+Invoke-RestMethod http://127.0.0.1:8000/api/matching/stats
+# Disposable synthetic evaluation, independent of the application database:
+.\.venv\Scripts\python.exe scripts/evaluate_matching.py
+```
 
 Day 2 now adds deterministic normalization and source-backed technical attribute
 extraction. See [the Day 2 implementation guide](DAY2_NORMALIZATION.md) and
 [final audit report](DAY2_AUDIT_REPORT.md). The Day 1 notes below describe
 the preserved original import/dashboard functionality.
 
-A small FastAPI and SQLite backend for SIH26099. It imports material catalogues.
-AI matching and conflict detection arrive in Day 3; their statistics stay JSON `null` until matching has run.
+A small FastAPI and SQLite backend for SIH26099. It imports material catalogues
+and normalizes them. Day 3 matching/conflict results use the dedicated APIs above;
+legacy Day 1 AI statistics remain JSON `null` for compatibility.
 
 ## Run in VS Code (PowerShell)
 
@@ -130,8 +251,9 @@ unextracted. A successful processing status does not mean complete or approved
 engineering specifications. Source evidence proves where text came from, not
 that every semantic interpretation is correct. There are no confidence scores.
 The app remains a local development prototype: authentication, production job
-queues and large-registry server-side search are outside scope. No Day 3 matching,
-cross-record conflict detection, merging or unified code generation is implemented.
+queues and large material-registry server-side search are outside scope. Matching
+and technical conflicts are implemented separately by Day 3. Merging, approvals
+and unified code generation remain unimplemented.
 
 ## Day 1 import rules
 
@@ -238,14 +360,18 @@ is retained for the browser runner's HTTP readiness probes.
 Browser coverage targets headless Google Chrome; other browser engines and
 assistive-technology behavior are not exhaustively tested.
 
-This is a local development backend. Authentication, AI matching, and conflict
-detection are future work.
+This is a local synthetic-data development backend. Authentication and production
+deployment remain future work; matching and conflict detection are implemented.
 
 ## Frontend
 
-`frontend/index.html`, `frontend/style.css`, and `frontend/app.js` implement the
-dashboard, import page, registry and Data Normalization page using HTML, CSS,
-and vanilla JavaScript. See [the Day 2 frontend guide](DAY2_FRONTEND.md).
+`frontend/index.html` holds the markup for every page and `frontend/style.css` is
+the single stylesheet for the whole app. `frontend/app.js` drives the dashboard,
+import page, registry and Data Normalization page; `frontend/matching.js` adds the
+Day 3 matching, conflict and comparison-drawer workflows; and
+`frontend/governance.js` adds the Day 4 approval, unified-material, analytics,
+audit and export pages. All three are vanilla JavaScript with no build step. See the
+[Day 2 frontend guide](DAY2_FRONTEND.md) and [Day 3 frontend guide](DAY3_FRONTEND.md).
 FastAPI serves the HTML at `/` and static assets at `/static/`, using absolute
 filesystem paths derived from the backend module. No frontend build step is needed.
 
@@ -263,8 +389,11 @@ remains authoritative. Reported success counts come from the server. Imported
 values are rendered using `textContent`, including descriptions and filenames.
 Connection failures show errors rather than fabricated or stale metrics.
 
-AI Matching, Conflict Detection, Approval Queue, and Analytics & Reports have
-explicit planned-feature pages. AI cards show **Not analyzed**. The **Synthetic
+Approval Queue, Unified Materials, Analytics & Reports, Audit History and Export
+Center now use the Day 4 backend APIs. Reviews require attribution, a reason and
+approval confirmation; backend technical checks remain authoritative. Matching cards
+show **Not analyzed** until an actual completed run exists, then display its real
+candidate counts and snapshot scope, including stale status. The **Synthetic
 Data Mode** label marks this development workspace; it does not verify uploaded
 data provenance. Inter loads from Google Fonts when available, with local system
 font fallbacks. Icons are inline SVG with no external icon dependency.
@@ -279,6 +408,7 @@ workflow alone with its own temporary database:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/run_frontend_tests.py --normalization
+.\.venv\Scripts\python.exe scripts/run_frontend_tests.py --matching
 ```
 
 ## Synthetic sample data

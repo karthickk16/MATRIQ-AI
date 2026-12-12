@@ -10,7 +10,9 @@ if (!base || base === 'http://127.0.0.1:8000') throw new Error('Supply an isolat
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = process.env.MATRIQ_TEST_OUTPUT || `${root}/data`;
 await fs.mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome', headless: true });
+// Use bundled Chromium on Linux; retain the installed Chrome default on Windows.
+const browserChannel = process.env.MATRIQ_BROWSER_CHANNEL || (process.platform === 'win32' ? 'chrome' : undefined);
+const browser = await chromium.launch({ channel: browserChannel, headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
@@ -78,14 +80,20 @@ try {
   assert.equal(await page.locator('#registry-body img').count(), 0);
   assert.equal(await page.evaluate(() => window.__matriqXss), undefined);
   report.push('Drag-and-drop works; imported HTML is rendered as literal text and never executed.');
-  for (const name of ['matching', 'conflicts', 'approvals', 'analytics']) {
+  for (const name of ['matching', 'conflicts']) {
     await page.locator(`nav [data-page="${name}"]`).click();
     await expect(page.locator(`#page-${name}`)).toBeVisible();
+    await expect(page.locator(`#${name}-empty`)).toBeVisible();
+    await expect(page.locator('#page-planned')).toBeHidden();
   }
-  // Matching has not been run in this test, so Day 3 pages show empty states, never invented results.
-  await page.locator('nav [data-page="matching"]').click();
-  await expect(page.locator('#match-empty')).toBeVisible();
-  report.push('All four Day 3 navigation items open their pages; with no matching run they show empty states.');
+  for (const name of ['approvals', 'analytics']) {
+    await page.locator(`nav [data-page="${name}"]`).click();
+    await expect(page.locator(`#page-${name}`)).toBeVisible();
+    await expect(page.locator('#page-planned')).toBeHidden();
+    if (name === 'approvals') await expect(page.locator('#approval-pending')).toHaveText('0');
+    else await expect(page.locator('#analytics-total')).toHaveText(String((await (await fetch(base + '/api/analytics')).json()).total_imported_source_records));
+  }
+  report.push('Matching/conflict empty pages and functional approval/analytics pages use actual database counts.');
   await page.locator('nav [data-page="dashboard"]').click();
   await page.screenshot({ path: `${output}/.frontend-desktop.png`, fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
