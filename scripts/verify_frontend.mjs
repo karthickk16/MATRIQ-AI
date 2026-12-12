@@ -20,7 +20,14 @@ const baseline = await (await fetch(`${base}/api/stats`)).json();
 const total = baseline.total_materials;
 const report = [];
 try {
+  const helpPage = await browser.newPage();
+  await helpPage.goto(new URL('../frontend/index.html', import.meta.url).href);
+  await expect(helpPage.getByRole('heading')).toHaveText('Start the server to open MATRIQ AI');
+  await expect(helpPage.getByRole('link')).toHaveAttribute('href', 'http://127.0.0.1:8000');
+  await helpPage.close();
+  report.push('Opening index.html from disk shows how to start the server.');
   await page.goto(base);
+  await expect(page.getByText('Start the server to open MATRIQ AI')).toHaveCount(0);
   await expect(page.locator('#connection-text')).toHaveText('Backend connected');
   await expect(page.locator('#total-materials')).toHaveText(String(total));
   await expect(page.locator('.pending-value').first()).toHaveText('Not analyzed');

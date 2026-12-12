@@ -15,6 +15,28 @@
   <script src="/static/governance.js?v=2.0.0" defer></script>
 </head>
 <body>
+  <!-- Opened from disk, the page cannot load /static files or reach the API, so
+       show how to start the server instead. Styles are inline for that reason. -->
+  <template id="file-help">
+    <main style="box-sizing:border-box;max-width:600px;margin:10vh auto;padding:32px;background:#fff;color:#374151;border:1px solid #e5e7eb;border-radius:12px;font:16px/1.6 Inter,system-ui,'Segoe UI',sans-serif">
+      <h1 style="margin:0 0 12px;color:#111827;font-size:24px;line-height:1.3">Start the server to open MATRIQ AI</h1>
+      <p>This page was opened directly from a file, so it can't load its data.</p>
+      <ol style="padding-left:20px">
+        <li>In VS Code, open a terminal in the project folder.</li>
+        <li>Run this command:<br><code style="display:block;margin:8px 0;padding:10px 12px;background:#f3f4f6;border-radius:8px;color:#111827;overflow-wrap:anywhere">.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload</code></li>
+        <li>Wait for <b>Application startup complete</b>. Keep the terminal open.</li>
+        <li>Open <a href="http://127.0.0.1:8000" style="color:#4338ca">http://127.0.0.1:8000</a>.</li>
+      </ol>
+    </main>
+  </template>
+  <script>
+    if (location.protocol === 'file:') {
+      document.addEventListener('DOMContentLoaded', () => {
+        document.body.style.cssText = 'margin:0;padding:0 16px;background:#f6f7f9';
+        document.body.replaceChildren(document.getElementById('file-help').content.cloneNode(true));
+      });
+    }
+  </script>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4.5 4.5L12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
