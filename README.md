@@ -365,10 +365,12 @@ deployment remain future work; matching and conflict detection are implemented.
 
 ## Frontend
 
-`frontend/index.html`, `frontend/style.css`, and `frontend/app.js` implement the
-dashboard, import page, registry and Data Normalization page using HTML, CSS,
-and vanilla JavaScript. `frontend/matching.js` and `frontend/matching.css` add the
-Day 3 matching, conflict and comparison-drawer workflows. See the
+`frontend/index.html` holds the markup for every page and `frontend/style.css` is
+the single stylesheet for the whole app. `frontend/app.js` drives the dashboard,
+import page, registry and Data Normalization page; `frontend/matching.js` adds the
+Day 3 matching, conflict and comparison-drawer workflows; and
+`frontend/governance.js` adds the Day 4 approval, unified-material, analytics,
+audit and export pages. All three are vanilla JavaScript with no build step. See the
 [Day 2 frontend guide](DAY2_FRONTEND.md) and [Day 3 frontend guide](DAY3_FRONTEND.md).
 FastAPI serves the HTML at `/` and static assets at `/static/`, using absolute
 filesystem paths derived from the backend module. No frontend build step is needed.

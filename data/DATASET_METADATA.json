@@ -7,6 +7,7 @@
     {"file": "sample_materials.csv", "records": 100, "kind": "material_catalogue", "synthetic": true},
     {"file": "sample_materials.xlsx", "records": 100, "kind": "same_material_catalogue", "synthetic": true},
     {"file": "test_materials.csv", "records": 2, "kind": "material_smoke_test", "synthetic": true},
+    {"file": "extra_materials.csv", "records": 100, "kind": "additional_demo_catalogue_unlabelled", "synthetic": true},
     {"file": "ground_truth_pairs.csv", "records": 32, "kind": "authored_evaluation_pairs", "synthetic": true}
   ],
   "ground_truth": {

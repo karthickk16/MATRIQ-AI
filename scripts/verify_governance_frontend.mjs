@@ -49,7 +49,9 @@ try {
   await page.locator('#approvals-size').selectOption('10');await expect(page.locator('#approvals-body tr')).toHaveCount(10);await page.locator('#approvals-next').click();await expect(page.locator('#approvals-info')).toContainText('Page 2 of 2');
   await page.locator('#approvals-search').fill('000001');await expect(page.locator('#approvals-body tr')).toHaveCount(5);
   await page.locator('#approvals-sort').selectOption('score_asc');await expect.poll(async()=>{const values=await page.locator('#approvals-body tr td:nth-child(3)').allTextContents();return values.map(parseFloat).every((v,i,a)=>!i||v>=a[i-1]);}).toBe(true);
-  checks.push('Approval search, server-side sorting and pagination cover real candidate pairs.');
+  await page.locator('#approvals-search').fill('');const duplicates=(await get('/api/approvals?classification=POTENTIAL_DUPLICATE')).total;assert.ok(duplicates>0);
+  await page.locator('#approvals-classification').selectOption('POTENTIAL_DUPLICATE');await expect(page.locator('#approvals-body tr')).toHaveCount(Math.min(duplicates,10));await expect(page.locator('#approvals-body')).not.toContainText('Specification conflict');await page.locator('#approvals-classification').selectOption('');
+  checks.push('Approval search, match-type filter, server-side sorting and pagination cover real candidate pairs.');
   await open(1,4);await expect(page.locator('#review-approve')).toBeDisabled();await expect(page.locator('#approval-blocked')).toContainText('known technical');await expect(page.locator('#governance-detail')).toContainText('SS316');
   await fillReview('Synthetic known grade conflict');await page.locator('#review-reject').click();await expect(page.locator('#review-feedback')).toContainText('rejected');await close();
   await page.locator('#approvals-status').selectOption('rejected');await expect(page.locator('#approvals-body tr')).toHaveCount(1);

@@ -9,7 +9,7 @@ from backend.services.normalization import NORMALIZATION_VERSION
 from backend.services.review_identity import project_reviews, register_revision
 
 
-def list_approvals(db_path, *, run_id=None, status=None, category=None, source=None, search=None, sort='score_desc', limit=100, offset=0):
+def list_approvals(db_path, *, run_id=None, status=None, classification=None, category=None, source=None, search=None, sort='score_desc', limit=100, offset=0):
     stats=matching_stats(db_path,run_id)
     run=stats['run']
     if not run or run['status']!='completed':
@@ -19,6 +19,8 @@ def list_approvals(db_path, *, run_id=None, status=None, category=None, source=N
         clauses,args=['c.run_id=?'],[run['id']]
         if status:
             clauses.append('v.decision_status=?'); args.append(status)
+        if classification:
+            clauses.append('c.classification=?'); args.append(classification)
         if category:
             clauses.append('(c.left_category=? OR c.right_category=?)'); args.extend([category,category])
         if source:

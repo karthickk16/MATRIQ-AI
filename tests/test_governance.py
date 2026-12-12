@@ -172,6 +172,23 @@ def test_decisions_rejection_deferral_and_paging(client):
     assert client.get('/api/audit-log?action=deferred').json()['total'] == 1
     assert client.get('/api/audit-log?reviewer=Reviewer%20A&limit=1&offset=1').json()['total'] == 2
     assert table_counts(client)['source_material_mappings'] == 0
+
+
+def test_approval_queue_filters_by_match_type(client):
+    seed(client)
+    everything = client.get('/api/approvals?limit=1000').json()['items']
+    expected = {}
+    for item in everything:
+        expected[item['classification']] = expected.get(item['classification'], 0) + 1
+    # The default seed has identical SS304 bolts and one SS316 bolt.
+    assert {'POTENTIAL_DUPLICATE', 'SPECIFICATION_CONFLICT'} <= set(expected)
+    for name, count in expected.items():
+        result = client.get(f'/api/approvals?classification={name}&limit=1000').json()
+        assert result['total'] == count
+        assert {item['classification'] for item in result['items']} == {name}
+    combined = client.get('/api/approvals?classification=POTENTIAL_DUPLICATE&status=pending&source=CPSE-1').json()
+    assert combined['total'] > 0 and all(item['classification'] == 'POTENTIAL_DUPLICATE' for item in combined['items'])
+    assert client.get('/api/approvals?classification=made-up').status_code == 422
     assert decide(client,key='approve-later').status_code == 200
 
 

@@ -1,0 +1,101 @@
+source_cpse,source_material_code,description,category,uom
+CPSE-A,000021,Hex bolt M10 x 1.5 x 40 mm SS316 full thread,Bolts,ea
+CPSE-B,000021,HEX BLT M10X1.5X40MM SS 316 FULL THD,Bolts,PCS
+CPSE-C,000021,hex bolt / m10 x 1.5 x 40 MM / ss316 / full-thread,Bolts,Nos.
+CPSE-D,000021,Hex bolt M10 x 1.5 x 40 mm SS304 full thread,Bolts,EA
+CPSE-E,000021,Hex bolt M10 x 1.5 x 50 mm SS316 full thread,Bolts,piece
+CPSE-A,000022,Hex bolt M20 x 2.5 x 100 mm carbon steel grade 8.8 hot dip galvanized,Bolts,ea
+CPSE-B,000022,HEX BLT M20X2.5X100MM CS GR8.8 HOT DIP GALV,Bolts,PCS
+CPSE-C,000022,hex-bolt; M20 x 2.5 x 100mm; carbon steel; grade 8.8; hot-dip galvanized,Bolts,Nos.
+CPSE-D,000022,Hex bolt M20 x 2.5 x 100 mm carbon steel grade 10.9 hot dip galvanized,Bolts,EA
+CPSE-E,000022,Hex bolt M20 x 2.5 x 120 mm carbon steel grade 8.8 hot dip galvanized,Bolts,piece
+CPSE-A,000023,Socket head cap screw M6 x 1 x 20 mm SS316,Bolts,ea
+CPSE-B,000023,SHCS M6X1X20MM SS 316,Bolts,PCS
+CPSE-C,000023,socket head cap screw / m6 x 1 x 20 mm / ss316,Bolts,Nos.
+CPSE-D,000023,Socket head cap screw M6 x 1 x 20 mm SS304,Bolts,EA
+CPSE-E,000023,Socket head cap screw M6 x 1 x 25 mm SS316,Bolts,piece
+CPSE-A,000024,Hex nut M10 SS316 pitch 1.5 mm,Nuts,ea
+CPSE-B,000024,HEX NUT M10 SS 316 P1.5,Nuts,PCS
+CPSE-C,000024,  hex NUT; m10; ss316; pitch=1.5mm  ,Nuts,Nos.
+CPSE-D,000024,Hex nut M10 SS304 pitch 1.5 mm,Nuts,EA
+CPSE-E,000024,Hex nut M10 SS316 pitch 1.25 mm,Nuts,piece
+CPSE-A,000025,Hex nut M20 carbon steel class 10 pitch 2.5 mm hot dip galvanized,Nuts,ea
+CPSE-B,000025,HEX NUT M20 CS CL10 P2.5 HOT DIP GALV,Nuts,PCS
+CPSE-C,000025,hex nut / M20 / carbon steel / class 10 / pitch 2.5mm / hot-dip galvanized,Nuts,Nos.
+CPSE-D,000025,Hex nut M20 carbon steel class 8 pitch 2.5 mm hot dip galvanized,Nuts,EA
+CPSE-E,000025,Hex nut M20 carbon steel class 10 pitch 1.5 mm hot dip galvanized,Nuts,piece
+CPSE-A,000026,Seamless pipe SS316 ASTM A312 TP316 NPS 2 SCH10S plain ends,Pipes,m
+CPSE-B,000026,SMLS PIPE SS 316 ASTM A312 TP316 NPS2 SCH10S PE,Pipes,metre
+CPSE-C,000026,seamless pipe / ss316 / ASTM A312 TP316 / NPS 2 / sch10s / plain ends,Pipes,M
+CPSE-D,000026,Seamless pipe SS304 ASTM A312 TP304 NPS 2 SCH10S plain ends,Pipes,meter
+CPSE-E,000026,Seamless pipe SS316 ASTM A312 TP316 NPS 2 SCH40S plain ends,Pipes,m
+CPSE-A,000027,Seamless pipe carbon steel ASTM A106 Gr B NPS 6 SCH80 plain ends,Pipes,m
+CPSE-B,000027,SMLS PIPE CS ASTM A106 GR.B NPS6 SCH80 PE,Pipes,metre
+CPSE-C,000027,seamless PIPE; carbon steel; ASTM A106 grade B; NPS 6; sch80; plain ends,Pipes,M
+CPSE-D,000027,Seamless pipe carbon steel ASTM A106 Gr B NPS 6 SCH160 plain ends,Pipes,meter
+CPSE-E,000027,Seamless pipe carbon steel ASTM A106 Gr B NPS 8 SCH80 plain ends,Pipes,m
+CPSE-A,000028,ERW pipe carbon steel ASTM A53 Gr B NPS 3 SCH40 plain ends,Pipes,m
+CPSE-B,000028,ERW PIPE CS ASTM A53 GR.B NPS3 SCH40 PE,Pipes,metre
+CPSE-C,000028,erw pipe; carbon steel; ASTM A53 grade B; NPS 3; sch40; plain ends,Pipes,M
+CPSE-D,000028,ERW pipe carbon steel ASTM A53 Gr B NPS 3 SCH80 plain ends,Pipes,meter
+CPSE-E,000028,ERW pipe carbon steel ASTM A53 Gr B NPS 2 SCH40 plain ends,Pipes,m
+CPSE-A,000029,Butterfly valve SS316 DN100 PN16 wafer type,Valves,ea
+CPSE-B,000029,BUTTERFLY VLV SS 316 DN100 PN 16 WAFER,Valves,PCS
+CPSE-C,000029,butterfly valve / ss316 / dn100 / pn16 / wafer type,Valves,Nos.
+CPSE-D,000029,Butterfly valve SS316 DN100 PN10 wafer type,Valves,EA
+CPSE-E,000029,Butterfly valve SS316 DN150 PN16 wafer type,Valves,piece
+CPSE-A,000030,Globe valve SS304 DN25 PN40 flanged RF ends,Valves,ea
+CPSE-B,000030,GLOBE VLV SS 304 DN25 PN40 FLGD RF,Valves,PCS
+CPSE-C,000030,globe-valve; ss304; dn25; pn 40; flanged raised-face ends,Valves,Nos.
+CPSE-D,000030,Globe valve SS316 DN25 PN40 flanged RF ends,Valves,EA
+CPSE-E,000030,Globe valve SS304 DN25 PN16 flanged RF ends,Valves,piece
+CPSE-A,000031,Ball valve SS316 DN50 PN40 full bore flanged RF ends,Valves,ea
+CPSE-B,000031,BALL VLV SS 316 DN50 PN 40 FB FLGD RF,Valves,PCS
+CPSE-C,000031,ball valve / ss316 / dn50 / pn40 / full-bore / flanged raised-face ends,Valves,Nos.
+CPSE-D,000031,Ball valve SS316 DN50 PN25 full bore flanged RF ends,Valves,EA
+CPSE-E,000031,Ball valve SS316 DN40 PN40 full bore flanged RF ends,Valves,piece
+CPSE-A,000032,Gate valve SS316 DN80 ASME Class 300 flanged RF ends,Valves,ea
+CPSE-B,000032,GATE VLV SS 316 DN80 ASME CL300 FLGD RF,Valves,PCS
+CPSE-C,000032,gate-valve; ss316; dn80; ASME class 300; flanged raised-face ends,Valves,Nos.
+CPSE-D,000032,Gate valve SS316 DN80 ASME Class 150 flanged RF ends,Valves,EA
+CPSE-E,000032,Gate valve SS316 DN100 ASME Class 300 flanged RF ends,Valves,piece
+CPSE-A,000033,Centrifugal pump SS316 wetted parts flow 25 m3/h head 40 m 5.5 kW,Pumps,ea
+CPSE-B,000033,CENT PUMP SS 316 WETTED 25 M3/H 40M HEAD 5.5KW,Pumps,PCS
+CPSE-C,000033,centrifugal PUMP; ss316 wetted parts; 25 m3/h; 40m head; 5.5 kW,Pumps,Nos.
+CPSE-D,000033,Centrifugal pump SS304 wetted parts flow 25 m3/h head 40 m 5.5 kW,Pumps,EA
+CPSE-E,000033,Centrifugal pump SS316 wetted parts flow 25 m3/h head 50 m 5.5 kW,Pumps,piece
+CPSE-A,000034,Centrifugal pump cast iron flow 50 m3/h head 32 m 7.5 kW,Pumps,ea
+CPSE-B,000034,CENT PUMP CI 50 M3/H 32M HEAD 7.5KW,Pumps,PCS
+CPSE-C,000034,centrifugal pump / cast iron / 50 m3/h / 32 m head / 7.5 kW,Pumps,Nos.
+CPSE-D,000034,Centrifugal pump cast iron flow 60 m3/h head 32 m 7.5 kW,Pumps,EA
+CPSE-E,000034,Centrifugal pump cast iron flow 50 m3/h head 32 m 11 kW,Pumps,piece
+CPSE-A,000035,Induction motor 3.7 kW 415 V 50 Hz 3 phase 4 pole 1440 rpm IE2 B3 IP55,Motors,ea
+CPSE-B,000035,IND MTR 3.7KW 415V 50HZ 3 PHASE 4 POLE 1440RPM IE2 B3 IP55,Motors,PCS
+CPSE-C,000035,induction motor / 3.7 kW / 415v / 50 Hz / 3 phase / 4 pole / 1440 rpm / IE2 / B3 / IP55,Motors,Nos.
+CPSE-D,000035,Induction motor 3.7 kW 415 V 50 Hz 3 phase 6 pole 960 rpm IE2 B3 IP55,Motors,EA
+CPSE-E,000035,Induction motor 3.7 kW 415 V 50 Hz 3 phase 4 pole 1440 rpm IE3 B3 IP55,Motors,piece
+CPSE-A,000036,Induction motor 30 kW 415 V 50 Hz 3 phase 4 pole 1475 rpm IE3 B3 IP55,Motors,ea
+CPSE-B,000036,IND MTR 30KW 415V 50HZ 3 PHASE 4 POLE 1475RPM IE3 B3 IP55,Motors,PCS
+CPSE-C,000036,induction MOTOR; 30 kW; 415 V; 50Hz; 3 phase; 4 pole; 1475 rpm; IE3; B3; IP55,Motors,Nos.
+CPSE-D,000036,Induction motor 30 kW 415 V 50 Hz 3 phase 4 pole 1475 rpm IE3 B3 IP65,Motors,EA
+CPSE-E,000036,Induction motor 37 kW 415 V 50 Hz 3 phase 4 pole 1475 rpm IE3 B3 IP55,Motors,piece
+CPSE-A,000037,Induction motor 1.5 kW 415 V 50 Hz 3 phase 2 pole 2880 rpm IE3 B5 IP55,Motors,ea
+CPSE-B,000037,IND MTR 1.5KW 415V 50HZ 3 PHASE 2 POLE 2880RPM IE3 B5 IP55,Motors,PCS
+CPSE-C,000037,induction motor / 1.5 kW / 415 v / 50 hz / 3 phase / 2 pole / 2880 rpm / IE3 / B5 / IP55,Motors,Nos.
+CPSE-D,000037,Induction motor 1.5 kW 415 V 50 Hz 3 phase 2 pole 2880 rpm IE3 B3 IP55,Motors,EA
+CPSE-E,000037,Induction motor 2.2 kW 415 V 50 Hz 3 phase 2 pole 2880 rpm IE3 B5 IP55,Motors,piece
+CPSE-A,000038,Contactor AC3 32 A 15 kW 3 pole coil 24 V DC Model No. CX-32D,Electrical components,ea
+CPSE-B,000038,CNTR AC3 32A 15KW 3P COIL 24V DC MODEL NO. CX-32D,Electrical components,PCS
+CPSE-C,000038,contactor / AC3 / 32 A / 15 kW / 3-pole / coil 24 v DC / model no. CX-32D,Electrical components,Nos.
+CPSE-D,000038,Contactor AC3 32 A 15 kW 3 pole coil 230 V AC Model No. CX-32A,Electrical components,EA
+CPSE-E,000038,Contactor AC3 40 A 18.5 kW 3 pole coil 24 V DC Model No. CX-40D,Electrical components,piece
+CPSE-A,000039,Contactor AC3 9 A 4 kW 3 pole coil 230 V AC 50 Hz Model No. CX-09A,Electrical components,ea
+CPSE-B,000039,CNTR AC3 9A 4KW 3P COIL 230V AC 50HZ MODEL NO. CX-09A,Electrical components,PCS
+CPSE-C,000039,contactor; AC3; 9 A; 4 kW; 3-pole; coil 230 V AC; 50 Hz; model no. CX-09A,Electrical components,Nos.
+CPSE-D,000039,Contactor AC3 12 A 5.5 kW 3 pole coil 230 V AC 50 Hz Model No. CX-12A,Electrical components,EA
+CPSE-E,000039,Contactor AC3 9 A 4 kW 3 pole coil 230 V AC 60 Hz Model No. CX-09A6,Electrical components,piece
+CPSE-A,000040,MCB miniature circuit breaker 16 A 1 pole B curve 6 kA 230 V AC,Electrical components,ea
+CPSE-B,000040,MCB 16A 1P B-CURVE 6KA 230V AC,Electrical components,PCS
+CPSE-C,000040,miniature circuit breaker / 16 A / 1-pole / curve B / 6kA / 230 V AC,Electrical components,Nos.
+CPSE-D,000040,MCB miniature circuit breaker 16 A 1 pole C curve 6 kA 230 V AC,Electrical components,EA
+CPSE-E,000040,MCB miniature circuit breaker 16 A 1 pole B curve 10 kA 230 V AC,Electrical components,piece

@@ -3,148 +3,586 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0F172A">
+  <meta name="theme-color" content="#ffffff">
   <title>MATRIQ AI · Material Intelligence</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;750;800&display=swap" rel="stylesheet">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%232563EB'/%3E%3Cpath d='M10 29V11l10 11 10-11v18' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="/static/style.css?v=day4-secure-1">
-  <link rel="stylesheet" href="/static/governance.css?v=day4-secure-1">
-  <script src="/static/governance.js?v=day4-secure-1" defer></script>
-  <script src="/static/app.js?v=day4-secure-1" defer></script>
-  <link rel="stylesheet" href="/static/matching.css?v=day4-secure-1">
-  <script src="/static/matching.js?v=day4-secure-1" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234F46E5'/%3E%3Cpath d='M8 23V9l8 9 8-9v14' fill='none' stroke='white' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css?v=2.0.0">
+  <script src="/static/app.js?v=2.0.0" defer></script>
+  <script src="/static/matching.js?v=2.0.0" defer></script>
+  <script src="/static/governance.js?v=2.0.0" defer></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
-    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></symbol>
-    <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 5v10l9 5 9-5V8M12 13v10M7.5 5.5l9 5"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM20 2v4m-2-2h4"/></symbol>
-    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z M12 8v5m0 3v.1"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 5H6a2 2 0 0 0-2 2v13h16V7a2 2 0 0 0-2-2h-3M9 3h6v5H9V3Zm-1 12 3 3 5-6"/></symbol>
-    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 3v17h17M9 15v-5m5 5V6m5 9v-3"/></symbol>
-    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V4h11v17M15 10h5v11M2 21h20M8 8h3M8 12h3M8 16h3"/></symbol>
-    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
-    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5m-4-4a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8l-5-5Zm0 0v6h5M8 13h8m-8 4h6"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.1"/></symbol>
-    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4m-4.5 4.5L12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M20.5 7.5 12 3 3.5 7.5v9L12 21l8.5-4.5v-9Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 14 10l6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2 2-6.5Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.5 3.2 7.6 7 9 3.8-1.4 7-4.5 7-9V6l-7-2.5Z"/><path d="M12 8.5v4m0 3v.01"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="3" width="6" height="3" rx="1"/><path d="m9 13.5 2 2 4-4.5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.5 8.5 4.25L12 12 3.5 7.75 12 3.5Z"/><path d="m3.5 12 8.5 4.25L20.5 12M3.5 16.25 12 20.5l8.5-4.25"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8.5 16v-4m4 4V8m4 8v-6"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 0 1-13.1 5M4.5 12a7.5 7.5 0 0 1 13.1-5"/><path d="M17.5 3.5V7H14M6.5 20.5V17H10"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5.5-5.5L19 12l-5.5 5.5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8L14 3.5Z"/><path d="M14 3.5V8h4.5M9 13h6m-6 3.5h4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5m0-8v.01"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11m0-11-11 11"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4.5 20.5V5A1.5 1.5 0 0 1 6 3.5h7A1.5 1.5 0 0 1 14.5 5v15.5M14.5 9.5H18a1.5 1.5 0 0 1 1.5 1.5v9.5M3 20.5h18M8 7.5h3M8 11h3M8 14.5h3"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M19.5 4.5 11 13M17.5 14v4.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1H10"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5.5v13l11-6.5-11-6.5Z"/></symbol>
   </svg>
+
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
   <aside class="sidebar" id="sidebar" aria-label="Workspace sidebar">
-    <a class="brand" href="#dashboard" aria-label="MATRIQ AI dashboard"><span class="brand-symbol"><span></span><span></span><span></span><span></span></span><span>MATRIQ<span class="brand-ai">AI</span><small>MATERIAL INTELLIGENCE</small></span></a>
-    <div class="workspace-switch"><span class="workspace-icon"><svg class="icon"><use href="#i-building"/></svg></span><div>Industrial workspace<small>SIH26099 · Development</small></div><span class="workspace-dot"></span></div>
-    <div class="nav-label">WORKSPACE</div>
+    <a class="brand" href="#dashboard" aria-label="MATRIQ AI dashboard">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M8 23V9l8 9 8-9v14"/></svg></span>
+      <span class="brand-name">MATRIQ <span>AI</span></span>
+    </a>
     <nav aria-label="Main navigation">
-      <a class="nav-item active" href="#dashboard" data-page="dashboard" aria-current="page"><svg class="icon"><use href="#i-grid"/></svg><span>Dashboard</span></a>
-      <a class="nav-item" href="#import" data-page="import"><svg class="icon"><use href="#i-upload"/></svg><span>Import Materials</span></a>
-      <a class="nav-item" href="#registry" data-page="registry"><svg class="icon"><use href="#i-box"/></svg><span>Material Registry</span><span id="nav-count" class="nav-count">—</span></a>
-      <a class="nav-item" href="#normalization" data-page="normalization"><svg class="icon"><use href="#i-refresh"/></svg><span>Data Normalization</span></a>
-      <div class="nav-label intelligence-label">INTELLIGENCE</div>
-      <a class="nav-item" href="#matching" data-page="matching"><svg class="icon"><use href="#i-spark"/></svg><span>AI Matching</span></a>
-      <a class="nav-item" href="#conflicts" data-page="conflicts"><svg class="icon"><use href="#i-shield"/></svg><span>Conflict Detection</span></a>
-      <a class="nav-item" href="#approvals" data-page="approvals"><svg class="icon"><use href="#i-clipboard"/></svg><span>Approval Queue</span></a>
-      <a class="nav-item" href="#analytics" data-page="analytics"><svg class="icon"><use href="#i-chart"/></svg><span>Analytics &amp; Reports</span></a>
+      <div class="nav-group">
+        <div class="nav-label">Catalogue</div>
+        <a class="nav-item active" href="#dashboard" data-page="dashboard" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Dashboard</span></a>
+        <a class="nav-item" href="#import" data-page="import"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span>Import</span></a>
+        <a class="nav-item" href="#registry" data-page="registry"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg><span>Registry</span><span id="nav-count" class="nav-count">—</span></a>
+        <a class="nav-item" href="#normalization" data-page="normalization"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>Normalization</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Intelligence</div>
+        <a class="nav-item" href="#matching" data-page="matching"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>AI Matching</span></a>
+        <a class="nav-item" href="#conflicts" data-page="conflicts"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>Conflicts</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Governance</div>
+        <a class="nav-item" href="#approvals" data-page="approvals"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"/></svg><span>Approvals</span></a>
+        <a class="nav-item" href="#unified" data-page="unified"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Unified Materials</span></a>
+        <a class="nav-item" href="#analytics" data-page="analytics"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span>Analytics</span></a>
+        <a class="nav-item" href="#audit" data-page="audit"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg><span>Audit History</span></a>
+        <a class="nav-item" href="#exports" data-page="exports"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>Exports</span></a>
+      </div>
     </nav>
-    <div class="sidebar-bottom"><div class="demo-note"><span class="demo-mark">S</span><div>Synthetic Data Mode<small>Development &amp; demonstration</small></div></div><a href="/docs" target="_blank" rel="noopener" class="docs-link"><svg class="icon"><use href="#i-file"/></svg>API documentation <span>↗</span></a><div class="sidebar-footer"><span class="tiny-dot"></span> Local workspace <span>v0.1</span></div></div>
+    <div class="sidebar-bottom">
+      <a href="/docs" target="_blank" rel="noopener" class="sidebar-link"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg><span>API docs</span><svg class="icon external" aria-hidden="true"><use href="#i-external"/></svg></a>
+      <div class="sidebar-note"><span class="dot"></span>Synthetic data mode</div>
+    </div>
   </aside>
+
   <div class="app-shell">
-    <header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-toggle" id="menu-toggle" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button><span>Workspace</span><svg class="icon breadcrumb-arrow"><use href="#i-chevron"/></svg><strong id="breadcrumb-current">Dashboard</strong></div><div class="topbar-right"><span class="mode-badge"><span></span>Synthetic Data Mode</span><span class="topbar-divider"></span><span class="connection" id="connection" role="status"><span class="connection-dot"></span><span id="connection-text">Checking backend</span></span></div></header>
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="icon-button mobile-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <span class="breadcrumb-root">MATRIQ</span>
+        <svg class="icon breadcrumb-arrow" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        <strong id="breadcrumb-current">Dashboard</strong>
+      </div>
+      <div class="topbar-right">
+        <span class="connection" id="connection" role="status"><span class="connection-dot"></span><span id="connection-text">Checking backend</span></span>
+      </div>
+    </header>
+
     <main id="main-content" tabindex="-1">
       <div id="global-error" class="notice error" role="alert" hidden></div>
-      <div id="storage-warning" class="notice" role="status" hidden></div>
+      <div id="storage-warning" class="notice warning" role="status" hidden></div>
+
+      <!-- Dashboard -->
       <section id="page-dashboard" class="page" aria-labelledby="dashboard-title">
-        <div class="page-heading"><div><div class="eyebrow">YOUR MATERIAL WORKSPACE</div><h1 id="dashboard-title">Dashboard overview</h1><p>A clearer view of your industrial material data.</p></div><div class="heading-actions"><button class="button secondary" id="refresh-button"><svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span></button><a href="#import" class="button primary"><svg class="icon"><use href="#i-upload"/></svg>Import materials</a></div></div>
-        <div class="overview-banner"><div class="banner-icon"><svg class="icon"><use href="#i-database"/></svg></div><div><strong>One workspace. Every material source.</strong><p>Bring your catalogues together. Preserve the details that matter.</p></div><span class="banner-label">CATALOGUE FOUNDATION</span></div>
+        <div class="page-header">
+          <div><h1 id="dashboard-title">Dashboard</h1><p>Your material catalogue at a glance · <span id="last-updated">Waiting for data</span></p></div>
+          <div class="page-actions">
+            <button class="button secondary" id="refresh-button" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>Refresh</span></button>
+            <a href="#import" class="button primary"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Import</a>
+          </div>
+        </div>
+
         <div class="stats-grid">
-          <article class="stat-card"><div class="stat-top"><span>Total materials</span><span class="stat-icon blue"><svg class="icon"><use href="#i-box"/></svg></span></div><div class="stat-value" id="total-materials">—</div><div class="stat-foot"><span class="tiny-dot blue-dot"></span>Records in your registry</div></article>
-          <article class="stat-card"><div class="stat-top"><span>CPSE sources</span><span class="stat-icon violet"><svg class="icon"><use href="#i-building"/></svg></span></div><div class="stat-value" id="total-sources">—</div><div class="stat-foot">Distinct imported sources</div></article>
-          <article class="stat-card"><div class="stat-top"><span>AI matches</span><span class="stat-icon slate"><svg class="icon"><use href="#i-spark"/></svg></span></div><div class="stat-value pending-value" id="dashboard-matches">Not analyzed</div><div class="stat-foot">Awaiting a completed run</div></article>
-          <article class="stat-card"><div class="stat-top"><span>Specification conflicts</span><span class="stat-icon amber"><svg class="icon"><use href="#i-shield"/></svg></span></div><div class="stat-value pending-value" id="dashboard-conflicts">Not analyzed</div><div class="stat-foot">Awaiting a completed run</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Total materials</span><span class="stat-icon accent"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span></div><div class="stat-value" id="total-materials">—</div><div class="stat-foot">Records in the registry</div></article>
+          <article class="stat-card"><div class="stat-label"><span>CPSE sources</span><span class="stat-icon violet"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg></span></div><div class="stat-value" id="total-sources">—</div><div class="stat-foot">Distinct source catalogues</div></article>
+          <article class="stat-card"><div class="stat-label"><span>AI matches</span><span class="stat-icon green"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span></div><div class="stat-value pending-value" id="dashboard-matches">Not analyzed</div><div class="stat-foot">Awaiting a completed run</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Spec conflicts</span><span class="stat-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span></div><div class="stat-value pending-value" id="dashboard-conflicts">Not analyzed</div><div class="stat-foot">Awaiting a completed run</div></article>
         </div>
-        <div id="dashboard-matching-scope" class="matching-dashboard-scope" role="status">Matching has not been analyzed.</div>
-        <div class="section-title"><div><h2>Normalization health</h2><p>Actual processing states from your material registry</p></div><a href="#normalization" class="text-link">Open normalization<svg class="icon"><use href="#i-arrow"/></svg></a></div>
-        <div class="stats-grid normalization-metrics">
-          <article class="stat-card"><div class="stat-top"><span>Successfully normalized</span><span class="metric-dot success-dot"></span></div><div class="stat-value" id="dashboard-normalized">—</div><div class="stat-foot">Includes records with review warnings</div></article>
-          <article class="stat-card"><div class="stat-top"><span>Pending records</span><span class="metric-dot"></span></div><div class="stat-value" id="dashboard-pending">—</div><div class="stat-foot">Original data awaiting processing</div></article>
-          <article class="stat-card"><div class="stat-top"><span>Records with warnings</span><span class="metric-dot warning-dot"></span></div><div class="stat-value" id="dashboard-warnings">—</div><div class="stat-foot">Source details need human review</div></article>
-          <article class="stat-card"><div class="stat-top"><span>Failed records</span><span class="metric-dot failed-dot"></span></div><div class="stat-value" id="dashboard-failed">—</div><div class="stat-foot">Processing attempts that did not finish</div></article>
+        <p id="dashboard-matching-scope" class="scope-line" role="status">Matching has not been analyzed.</p>
+
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-header"><div><h2>Normalization</h2><p>Processing state of every record</p></div><a href="#normalization" class="text-link">Open<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+            <div class="progress-stack" id="dashboard-normalization-bar" aria-hidden="true"></div>
+            <dl class="metric-list">
+              <div><dt><span class="dot success"></span>Normalized</dt><dd id="dashboard-normalized">—</dd></div>
+              <div><dt><span class="dot neutral"></span>Pending</dt><dd id="dashboard-pending">—</dd></div>
+              <div><dt><span class="dot warning"></span>With warnings</dt><dd id="dashboard-warnings">—</dd></div>
+              <div><dt><span class="dot danger"></span>Failed</dt><dd id="dashboard-failed">—</dd></div>
+            </dl>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><h2>Review &amp; harmonization</h2><p>Human decisions on candidate pairs</p></div><a href="#approvals" class="text-link">Review<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+            <dl class="metric-list">
+              <div><dt><span class="dot accent"></span>Pending approvals</dt><dd id="dashboard-approvals">—</dd></div>
+              <div><dt><span class="dot violet"></span>Unified materials</dt><dd id="dashboard-unified">—</dd></div>
+              <div><dt><span class="dot success"></span>Harmonization coverage</dt><dd id="dashboard-coverage">—</dd></div>
+            </dl>
+            <p class="panel-note" id="dashboard-governance-scope">Loading approval metrics…</p>
+          </article>
         </div>
-        <div class="dashboard-grid"><article class="panel category-panel"><div class="panel-heading"><div><h2>Material composition</h2><p>Your registry, grouped by category</p></div><span class="panel-meta" id="category-count">— categories</span></div><div id="category-chart" class="category-chart"><p class="empty-copy">Loading material categories…</p></div></article><article class="panel source-panel"><div class="panel-heading"><div><h2>Source coverage</h2><p>Contributing material catalogues</p></div><svg class="icon muted"><use href="#i-building"/></svg></div><div id="source-list" class="source-list"><p class="empty-copy">Loading source data…</p></div><div class="panel-bottom-note"><svg class="icon"><use href="#i-info"/></svg>Counts reflect imported records, including duplicates.</div></article></div>
-        <article class="panel recent-panel"><div class="panel-heading"><div><h2>Latest materials</h2><p>The most recently added registry records</p></div><a href="#registry" class="text-link">View registry<svg class="icon"><use href="#i-arrow"/></svg></a></div><div class="table-scroll"><table><thead><tr><th>Material code</th><th>Description</th><th>Source</th><th>Category</th><th>Status</th></tr></thead><tbody id="recent-body"></tbody></table></div><div id="recent-empty" class="empty-state" hidden><span class="empty-icon"><svg class="icon"><use href="#i-box"/></svg></span><h3>Your material workspace starts here</h3><p>Import a CSV or Excel catalogue to see your real material data.</p><a href="#import" class="button primary">Import your first catalogue<svg class="icon"><use href="#i-arrow"/></svg></a></div></article>
-        <div class="page-foot"><span><span class="tiny-dot"></span> Figures are calculated from your SQLite registry</span><span id="last-updated">Waiting for data</span></div>
+
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-header"><div><h2>Categories</h2><p>Records grouped by category</p></div><span class="panel-meta" id="category-count">—</span></div>
+            <div id="category-chart" class="bar-list"><p class="empty-copy">Loading categories…</p></div>
+          </article>
+          <article class="panel">
+            <div class="panel-header"><div><h2>Sources</h2><p>Contributing catalogues</p></div></div>
+            <div id="source-list" class="source-list"><p class="empty-copy">Loading sources…</p></div>
+          </article>
+        </div>
+
+        <article class="panel flush">
+          <div class="panel-header padded"><div><h2>Latest materials</h2><p>Most recently imported records</p></div><a href="#registry" class="text-link">View registry<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th>Material code</th><th>Description</th><th>Source</th><th>Category</th><th>Status</th></tr></thead><tbody id="recent-body"></tbody></table></div>
+          <div id="recent-empty" class="empty-state" hidden>
+            <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span>
+            <h3>No materials yet</h3><p>Import a CSV or Excel catalogue to get started.</p>
+            <a href="#import" class="button primary">Import a catalogue</a>
+          </div>
+        </article>
       </section>
+
+      <!-- Import -->
       <section id="page-import" class="page" aria-labelledby="import-title" hidden>
-        <div class="page-heading"><div><div class="eyebrow">BUILD YOUR MATERIAL FOUNDATION</div><h1 id="import-title">Import materials</h1><p>Bring your source catalogues into one consistent registry.</p></div><a href="#registry" class="button secondary">View registry<svg class="icon"><use href="#i-arrow"/></svg></a></div>
-        <div class="import-layout"><div><article class="panel upload-panel"><div class="panel-heading"><div><h2>Upload a catalogue</h2><p>CSV and Excel files, with original values preserved</p></div><span class="step-label">STEP 01</span></div><form id="upload-form"><input type="file" id="file-input" accept=".csv,.xlsx" hidden><div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Choose a CSV or XLSX material catalogue"><span class="upload-symbol"><svg class="icon"><use href="#i-upload"/></svg></span><h3>Drop your catalogue here</h3><p>or select a file from your computer</p><span class="button secondary choose-file">Choose file</span><small>CSV or XLSX · Up to 5 MB · 10,000 records</small></div><div id="selected-file" class="selected-file" hidden><span class="file-icon"><svg class="icon"><use href="#i-file"/></svg></span><div><strong id="file-name"></strong><small id="file-size"></small></div><button type="button" class="icon-button" id="remove-file" aria-label="Remove selected file"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="upload-error" class="notice error" role="alert" hidden></div><div id="upload-success" class="notice success" role="status" hidden></div><div class="upload-actions"><span><svg class="icon"><use href="#i-shield"/></svg>Every row is validated before import</span><button type="submit" id="upload-button" class="button primary" disabled><svg class="icon"><use href="#i-upload"/></svg><span id="upload-button-text">Import catalogue</span></button></div></form></article><div class="import-note"><svg class="icon"><use href="#i-info"/></svg><p>All rows are saved together, or none are. Duplicate records are preserved for future analysis. Importing a file again adds its records again.</p></div></div><aside class="import-guide"><article class="panel"><div class="panel-heading"><div><h2>Before you upload</h2><p>A little structure goes a long way.</p></div></div><div class="guide-content"><h3>Required columns <span class="required-dot">*</span></h3><dl><dt>source_cpse</dt><dd>The source organisation or catalogue</dd><dt>source_material_code</dt><dd>Original identifier, including leading zeros</dd><dt>description</dt><dd>The complete material description</dd></dl><h3>Optional columns</h3><div class="column-tags"><code>category</code><code>uom</code></div><hr><h3>Keep the important details</h3><p>Use text cells for Excel material codes. Keep grades, dimensions, pressure ratings and other specifications in descriptions.</p><p>Excel files must have one worksheet, with headers in the first row. Use plain values, without formulas.</p><div class="synthetic-notice"><strong>Synthetic Data Mode</strong><p>Use the fictional sample catalogues for development. This label does not classify the contents of uploaded files.</p></div></div></article></aside></div>
+        <div class="page-header">
+          <div><h1 id="import-title">Import materials</h1><p>Add a CSV or Excel catalogue to the registry.</p></div>
+          <div class="page-actions"><a href="#registry" class="button secondary">View registry</a></div>
+        </div>
+        <div class="import-layout">
+          <article class="panel">
+            <form id="upload-form" novalidate>
+              <input type="file" id="file-input" accept=".csv,.xlsx" hidden>
+              <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Choose a CSV or XLSX material catalogue">
+                <span class="drop-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg></span>
+                <strong>Drop a file here or <span class="link-like">browse</span></strong>
+                <small>CSV or XLSX · up to 5 MB · 10,000 rows</small>
+              </div>
+              <div id="selected-file" class="selected-file" hidden>
+                <span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
+                <div class="file-meta"><strong id="file-name"></strong><small id="file-size"></small></div>
+                <button type="button" class="icon-button" id="remove-file" aria-label="Remove selected file"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+              </div>
+              <div id="upload-error" class="notice error" role="alert" hidden></div>
+              <div id="upload-success" class="notice success" role="status" hidden></div>
+              <div class="form-footer">
+                <span class="muted"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Every row is validated; all rows import or none do.</span>
+                <button type="submit" id="upload-button" class="button primary" disabled><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span id="upload-button-text">Import catalogue</span></button>
+              </div>
+            </form>
+          </article>
+          <aside class="panel guide">
+            <h2>File format</h2>
+            <h3>Required columns</h3>
+            <dl class="column-list">
+              <div><dt><code>source_cpse</code></dt><dd>Source organisation</dd></div>
+              <div><dt><code>source_material_code</code></dt><dd>Original code, leading zeros kept</dd></div>
+              <div><dt><code>description</code></dt><dd>Full material description</dd></div>
+            </dl>
+            <h3>Optional columns</h3>
+            <p><code>category</code> <code>uom</code></p>
+            <h3>Tips</h3>
+            <ul class="tip-list">
+              <li>Excel: one worksheet, headers in row 1, plain values (no formulas).</li>
+              <li>Store codes as Text in Excel to keep leading zeros.</li>
+              <li>Re-importing a file adds its rows again.</li>
+            </ul>
+          </aside>
+        </div>
       </section>
+
+      <!-- Registry -->
       <section id="page-registry" class="page" aria-labelledby="registry-title" hidden>
-        <div class="page-heading"><div><div class="eyebrow">YOUR SINGLE MATERIAL VIEW</div><h1 id="registry-title">Material registry <span class="title-count" id="registry-title-count">—</span></h1><p>Explore source records with their original codes and descriptions.</p></div><a href="#import" class="button primary"><svg class="icon"><use href="#i-upload"/></svg>Import materials</a></div>
-        <article class="panel registry-panel"><div class="registry-toolbar"><label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="registry-search" type="search" placeholder="Search codes, descriptions or sources…" aria-label="Search materials"></label><div class="filter-fields"><label class="sr-only" for="cpse-filter">Filter by CPSE source</label><select id="cpse-filter"><option value="">All CPSE sources</option></select><label class="sr-only" for="category-filter">Filter by category</label><select id="category-filter"><option value="">All categories</option></select><label class="sr-only" for="normalization-filter">Filter by normalization state</label><select id="normalization-filter"><option value="">All states</option><option value="raw">Raw / pending</option><option value="normalized">Normalized</option><option value="warning">Warning</option><option value="failed">Failed</option></select><button class="text-button" id="clear-filters">Reset</button></div></div><div id="registry-loading" class="loading-line" role="status" hidden>Loading material registry…</div><div class="table-scroll"><table class="registry-table"><thead><tr><th>Material code</th><th>Description</th><th>CPSE source</th><th>Category</th><th>UOM</th><th>Import status</th><th>Normalization</th><th>Details</th></tr></thead><tbody id="registry-body"></tbody></table></div><div id="registry-empty" class="empty-state" hidden><span class="empty-icon"><svg class="icon"><use href="#i-search"/></svg></span><h3 id="registry-empty-title">No materials yet</h3><p id="registry-empty-copy">Import a catalogue to populate your registry.</p></div><div class="pagination"><span id="pagination-info" aria-live="polite">No records loaded</span><div class="pagination-controls"><label for="page-size">Rows per page</label><select id="page-size"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option></select><button id="previous-page" class="icon-button" aria-label="Previous page" disabled><svg class="icon reverse"><use href="#i-chevron"/></svg></button><span id="page-info">Page 1 of 1</span><button id="next-page" class="icon-button" aria-label="Next page" disabled><svg class="icon"><use href="#i-chevron"/></svg></button></div></div></article><div class="import-note"><svg class="icon"><use href="#i-info"/></svg><p>Original text is preserved. Search and filters cover all loaded records. Status “Imported” means saved to the registry; AI analysis has not been run.</p></div>
+        <div class="page-header">
+          <div><h1 id="registry-title">Material registry <span class="count-pill" id="registry-title-count">—</span></h1><p>Every imported source record with its original code and description.</p></div>
+          <div class="page-actions"><a href="#import" class="button primary"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Import</a></div>
+        </div>
+        <article class="panel flush">
+          <div class="toolbar">
+            <label class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="registry-search" type="search" placeholder="Search code, description or source" aria-label="Search materials"></label>
+            <div class="toolbar-filters">
+              <label class="sr-only" for="cpse-filter">Filter by CPSE source</label><select id="cpse-filter"><option value="">All sources</option></select>
+              <label class="sr-only" for="category-filter">Filter by category</label><select id="category-filter"><option value="">All categories</option></select>
+              <label class="sr-only" for="normalization-filter">Filter by normalization state</label><select id="normalization-filter"><option value="">All states</option><option value="raw">Pending</option><option value="normalized">Normalized</option><option value="warning">Warning</option><option value="failed">Failed</option></select>
+              <button class="button ghost" id="clear-filters" type="button">Reset</button>
+            </div>
+          </div>
+          <div id="registry-loading" class="loading-bar" role="status" hidden>Loading registry…</div>
+          <div class="table-scroll"><table class="data-table registry-table"><thead><tr><th>Material code</th><th>Description</th><th>Source</th><th>Category</th><th>UOM</th><th>Import</th><th>Normalization</th><th><span class="sr-only">Details</span></th></tr></thead><tbody id="registry-body"></tbody></table></div>
+          <div id="registry-empty" class="empty-state" hidden>
+            <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>
+            <h3 id="registry-empty-title">No materials yet</h3><p id="registry-empty-copy">Import a catalogue to populate your registry.</p>
+          </div>
+          <div class="pagination">
+            <span id="pagination-info" aria-live="polite">No records loaded</span>
+            <div class="pagination-controls">
+              <label class="page-size"><span>Rows</span><select id="page-size"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option></select></label>
+              <button id="previous-page" class="icon-button" type="button" aria-label="Previous page" disabled><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+              <span id="page-info" class="page-indicator">Page 1 of 1</span>
+              <button id="next-page" class="icon-button" type="button" aria-label="Next page" disabled><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
       </section>
+
+      <!-- Normalization -->
       <section id="page-normalization" class="page" aria-labelledby="normalization-title" hidden>
-        <div class="page-heading"><div><div class="eyebrow">CONSISTENT DATA. ORIGINAL DETAILS.</div><h1 id="normalization-title">Data normalization</h1><p>Standardize your catalogue while keeping every source record intact.</p></div><button class="button secondary" id="normalization-refresh"><svg class="icon"><use href="#i-refresh"/></svg>Refresh data</button></div>
-        <div class="normalization-hero"><div class="banner-icon"><svg class="icon"><use href="#i-refresh"/></svg></div><div><strong>A clearer catalogue, without losing the source.</strong><p>Controlled rules standardize descriptions, units and categories. Technical attributes retain their source evidence.</p></div><span class="preservation-label"><svg class="icon"><use href="#i-shield"/></svg>Originals preserved</span></div>
-        <div class="stats-grid normalization-metrics">
-          <article class="stat-card"><div class="stat-top"><span>Normalized successfully</span><span class="metric-dot success-dot"></span></div><div class="stat-value" id="normalization-successful">—</div><div class="stat-foot">Rules processed the source record</div></article>
-          <article class="stat-card"><div class="stat-top"><span>Pending</span><span class="metric-dot"></span></div><div class="stat-value" id="normalization-pending">—</div><div class="stat-foot">Ready for their first processing run</div></article>
-          <article class="stat-card"><div class="stat-top"><span>With warnings</span><span class="metric-dot warning-dot"></span></div><div class="stat-value" id="normalization-warnings">—</div><div class="stat-foot">Review ambiguous or missing details</div></article>
-          <article class="stat-card"><div class="stat-top"><span>Failed</span><span class="metric-dot failed-dot"></span></div><div class="stat-value" id="normalization-failed">—</div><div class="stat-foot">Available for explicit reprocessing</div></article>
+        <div class="page-header">
+          <div><h1 id="normalization-title">Normalization</h1><p>Standardize descriptions, units and categories. Originals are never changed.</p></div>
+          <div class="page-actions"><button class="button secondary" id="normalization-refresh" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button></div>
         </div>
-        <article class="panel normalization-controls"><div><h2>Process your material records</h2><p id="normalization-scope">Loading pending record count…</p><label class="reprocess-option"><input type="checkbox" id="reprocess-option">Reprocess all loaded records <span>Requires confirmation</span></label></div><button class="button primary" id="run-normalization" disabled><svg class="icon"><use href="#i-refresh"/></svg><span id="run-normalization-text">Run Normalization</span></button></article>
-        <div id="normalization-progress" class="notice processing-notice" role="status" aria-live="polite" hidden></div>
-        <div id="normalization-result" class="notice success normalization-notice" role="status" hidden></div>
-        <div id="normalization-error" class="notice error normalization-notice" role="alert" hidden></div>
-        <div class="section-title comparison-title"><div><h2>From source to standardized</h2><p>Highlighting shows changed wording, not a matching score.</p></div><span class="panel-meta" id="comparison-total">— records</span></div>
-        <article class="panel comparison-panel"><div class="registry-toolbar"><label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="normalization-search" type="search" placeholder="Search original or normalized descriptions…" aria-label="Search comparisons"></label><label class="sr-only" for="comparison-status">Filter comparisons by normalization state</label><select id="comparison-status" class="state-select"><option value="">All states</option><option value="raw">Raw / pending</option><option value="normalized">Normalized</option><option value="warning">Warning</option><option value="failed">Failed</option></select></div><div id="comparison-list"></div><div id="comparison-empty" class="empty-state" hidden><span class="empty-icon"><svg class="icon"><use href="#i-box"/></svg></span><h3>No materials to compare</h3><p id="comparison-empty-copy">Import a catalogue to start normalization.</p></div><div class="pagination"><span id="comparison-info" aria-live="polite"></span><div class="pagination-controls"><button class="icon-button" id="comparison-previous" aria-label="Previous comparison page" disabled><svg class="icon reverse"><use href="#i-chevron"/></svg></button><span id="comparison-page-info">Page 1 of 1</span><button class="icon-button" id="comparison-next" aria-label="Next comparison page" disabled><svg class="icon"><use href="#i-chevron"/></svg></button></div></div></article>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label"><span>Normalized</span><span class="dot success"></span></div><div class="stat-value" id="normalization-successful">—</div><div class="stat-foot">Including records with warnings</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Pending</span><span class="dot neutral"></span></div><div class="stat-value" id="normalization-pending">—</div><div class="stat-foot">Not processed yet</div></article>
+          <article class="stat-card"><div class="stat-label"><span>With warnings</span><span class="dot warning"></span></div><div class="stat-value" id="normalization-warnings">—</div><div class="stat-foot">Need a human look</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Failed</span><span class="dot danger"></span></div><div class="stat-value" id="normalization-failed">—</div><div class="stat-foot">Can be reprocessed</div></article>
+        </div>
+        <article class="panel action-panel">
+          <div>
+            <h2>Run normalization</h2>
+            <p id="normalization-scope">Loading pending records…</p>
+            <label class="checkbox"><input type="checkbox" id="reprocess-option"><span>Reprocess all loaded records</span><small>asks for confirmation</small></label>
+          </div>
+          <button class="button primary" id="run-normalization" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span id="run-normalization-text">Run Normalization</span></button>
+        </article>
+        <div id="normalization-progress" class="notice info" role="status" aria-live="polite" hidden></div>
+        <div id="normalization-result" class="notice success" role="status" hidden></div>
+        <div id="normalization-error" class="notice error" role="alert" hidden></div>
+
+        <div class="section-header"><div><h2>Before &amp; after</h2><p>Highlighted words changed during normalization.</p></div><span class="panel-meta" id="comparison-total">—</span></div>
+        <article class="panel flush">
+          <div class="toolbar">
+            <label class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="normalization-search" type="search" placeholder="Search original or normalized text" aria-label="Search comparisons"></label>
+            <div class="toolbar-filters"><label class="sr-only" for="comparison-status">Filter comparisons by normalization state</label><select id="comparison-status"><option value="">All states</option><option value="raw">Pending</option><option value="normalized">Normalized</option><option value="warning">Warning</option><option value="failed">Failed</option></select></div>
+          </div>
+          <div id="comparison-list" class="comparison-list"></div>
+          <div id="comparison-empty" class="empty-state" hidden>
+            <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-box"/></svg></span>
+            <h3>Nothing to compare</h3><p id="comparison-empty-copy">Import a catalogue to start normalization.</p>
+          </div>
+          <div class="pagination">
+            <span id="comparison-info" aria-live="polite"></span>
+            <div class="pagination-controls">
+              <button class="icon-button" id="comparison-previous" type="button" aria-label="Previous comparison page" disabled><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+              <span id="comparison-page-info" class="page-indicator">Page 1 of 1</span>
+              <button class="icon-button" id="comparison-next" type="button" aria-label="Next comparison page" disabled><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
       </section>
-      <section id="page-planned" class="page" aria-labelledby="planned-title" hidden><div class="page-heading"><div><div class="eyebrow">WHAT'S NEXT</div><h1 id="planned-title">AI Matching</h1><p>Part of the MATRIQ AI roadmap.</p></div><span class="planned-badge">Planned feature</span></div><article class="panel planned-panel"><span class="planned-icon"><svg class="icon"><use href="#i-spark"/></svg></span><span class="small-pill">NOT IMPLEMENTED YET</span><h2 id="planned-heading">Material intelligence, next.</h2><p id="planned-description"></p><p class="planned-detail">Approval actions and unified material code generation are planned for Day 4. No records are automatically merged or approved.</p><a href="#registry" class="button primary">Explore material registry<svg class="icon"><use href="#i-arrow"/></svg></a></article></section>
+
+      <!-- AI Matching -->
       <section id="page-matching" class="page" aria-labelledby="matching-title" hidden>
-        <div class="page-heading"><div><div class="eyebrow">EXPLAINABLE MATERIAL INTELLIGENCE</div><h1 id="matching-title">AI matching</h1><p>Find candidate pairs. Verify the specifications before making a decision.</p></div><button id="matching-refresh" class="button secondary">Refresh matching</button></div>
-        <div class="stats-grid matching-metrics">
-          <article class="stat-card"><div class="stat-top">Analyzed materials</div><div class="stat-value" id="matching-analyzed">—</div><div class="stat-foot">Eligible records in the displayed run</div></article>
-          <article class="stat-card"><div class="stat-top">Potential duplicates</div><div class="stat-value" id="matching-duplicates">—</div><div class="stat-foot">Candidate pairs · pending review</div></article>
-          <article class="stat-card"><div class="stat-top">Manual review</div><div class="stat-value" id="matching-review">—</div><div class="stat-foot">Incomplete or ambiguous specifications</div></article>
-          <article class="stat-card"><div class="stat-top">Specification conflicts</div><div class="stat-value" id="matching-conflicts">—</div><div class="stat-foot">Technical differences override text scores</div></article>
+        <div class="page-header">
+          <div><h1 id="matching-title">AI matching</h1><p>Find likely duplicate pairs across sources, then verify them by hand.</p></div>
+          <div class="page-actions"><button id="matching-refresh" class="button secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button></div>
         </div>
-        <article class="panel matching-run-panel"><div class="matching-run-heading"><div><h2>Run hybrid matching</h2><p>Compare normalized records using TF-IDF, RapidFuzz and source-backed specification rules.</p></div><button id="run-matching" class="button primary" form="matching-form" type="submit"><svg class="icon"><use href="#i-spark"/></svg><span id="run-matching-text">Run AI Matching</span></button></div>
-          <form id="matching-form"><details id="matching-options"><summary>Matching parameters <span>Starting heuristics · not industrially validated</span></summary><fieldset id="matching-fields"><legend class="sr-only">Matching parameters</legend><div class="matching-parameter-grid">
-            <label>Cosine weight<input id="matching-cosine-weight" type="number" min="0" max="1" step="0.01" value="0.50" required></label><label>RapidFuzz weight<input id="matching-fuzzy-weight" type="number" min="0" max="1" step="0.01" value="0.50" required></label>
-            <label>High similarity threshold<input id="matching-high" type="number" min="0" max="100" step="0.1" value="85" required></label><label>Candidate threshold<input id="matching-threshold" type="number" min="0" max="100" step="0.1" value="65" required></label>
-            <label>Neighbours per retrieval method<input id="matching-top-k" type="number" min="1" max="50" step="1" value="10" required></label><label>Maximum eligible records<input id="matching-max-records" type="number" min="1" max="5000" step="1" value="2000" required></label><label>Maximum candidate pairs<input id="matching-max-pairs" type="number" min="1" max="50000" step="1" value="20000" required></label>
-          </div><label class="matching-within"><input id="matching-within-source" type="checkbox">Include pairs from the same CPSE source</label><p class="matching-help">Weights must sum to 1. High threshold must be at least the candidate threshold. Scores use a 0–100 similarity scale, not calibrated confidence. Limits can exclude retrieval possibilities; no automatic merge or approval occurs.</p></fieldset></details></form>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label"><span>Analyzed materials</span></div><div class="stat-value" id="matching-analyzed">—</div><div class="stat-foot">Eligible records in this run</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Potential duplicates</span><span class="dot success"></span></div><div class="stat-value" id="matching-duplicates">—</div><div class="stat-foot">Candidate pairs</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Manual review</span><span class="dot warning"></span></div><div class="stat-value" id="matching-review">—</div><div class="stat-foot">Incomplete specifications</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Spec conflicts</span><span class="dot danger"></span></div><div class="stat-value" id="matching-conflicts">—</div><div class="stat-foot">Technical differences</div></article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div><h2>Run matching</h2><p>TF-IDF + RapidFuzz similarity, checked against extracted specifications.</p></div>
+            <button id="run-matching" class="button primary" form="matching-form" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span id="run-matching-text">Run AI Matching</span></button>
+          </div>
+          <form id="matching-form">
+            <details id="matching-options" class="options">
+              <summary>Advanced parameters</summary>
+              <fieldset id="matching-fields">
+                <legend class="sr-only">Matching parameters</legend>
+                <div class="form-grid">
+                  <label class="field"><span>Cosine weight</span><input id="matching-cosine-weight" type="number" min="0" max="1" step="0.01" value="0.50" required></label>
+                  <label class="field"><span>RapidFuzz weight</span><input id="matching-fuzzy-weight" type="number" min="0" max="1" step="0.01" value="0.50" required></label>
+                  <label class="field"><span>High similarity threshold</span><input id="matching-high" type="number" min="0" max="100" step="0.1" value="85" required></label>
+                  <label class="field"><span>Candidate threshold</span><input id="matching-threshold" type="number" min="0" max="100" step="0.1" value="65" required></label>
+                  <label class="field"><span>Neighbours per method</span><input id="matching-top-k" type="number" min="1" max="50" step="1" value="10" required></label>
+                  <label class="field"><span>Max eligible records</span><input id="matching-max-records" type="number" min="1" max="5000" step="1" value="2000" required></label>
+                  <label class="field"><span>Max candidate pairs</span><input id="matching-max-pairs" type="number" min="1" max="50000" step="1" value="20000" required></label>
+                </div>
+                <label class="checkbox"><input id="matching-within-source" type="checkbox"><span>Include pairs from the same CPSE source</span></label>
+                <p class="hint">Weights must sum to 1 and the high threshold must be at least the candidate threshold. Scores are 0–100 similarity, not confidence.</p>
+              </fieldset>
+            </details>
+          </form>
         </article>
-        <div id="matching-progress" class="notice processing-notice" role="status" hidden></div><div id="matching-success" class="notice success normalization-notice" role="status" hidden></div><div id="matching-error" class="notice error normalization-notice" role="alert" hidden></div>
-        <article class="panel run-context"><h2>Last matching run <span id="matching-last-run">Not analyzed</span></h2><p id="matching-scope">Loading matching run…</p><p id="matching-attempt" hidden></p><div id="matching-stale" class="notice review-notice" role="status" hidden></div><details id="matching-excluded"><summary id="matching-excluded-count">Excluded records</summary><ul id="matching-excluded-list"></ul></details></article>
-        <div class="section-title"><div><h2>Matching candidates</h2><p>Similarity is evidence for review, not proof of technical equivalence.</p></div></div>
-        <article class="panel matching-results" id="matching-results"><div class="matching-toolbar"><label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="matching-search" type="search" maxlength="200" aria-label="Search matching candidates" placeholder="Search snapshot codes, sources or descriptions…"></label><div class="matching-filters">
-          <label>Classification<select id="matching-classification"><option value="">All classifications</option><option value="POTENTIAL_DUPLICATE">Potential duplicate</option><option value="REVIEW_REQUIRED">Review required</option><option value="SPECIFICATION_CONFLICT">Specification conflict</option><option value="LOW_SIMILARITY">Low similarity</option></select></label><label>Category<select id="matching-category"><option value="">All categories</option></select></label><label>Source<select id="matching-source"><option value="">All sources</option></select></label><label>Sort<select id="matching-sort"><option value="score_desc">Highest similarity</option><option value="score_asc">Lowest similarity</option><option value="newest">Newest candidate</option><option value="oldest">Oldest candidate</option><option value="classification">Classification</option></select></label><button id="matching-reset" class="text-button">Reset</button></div></div>
-          <div id="matching-loading" class="loading-line" role="status" hidden>Loading matching candidates…</div><div id="matching-list-error" class="notice error" role="alert" hidden></div><div class="table-scroll"><table class="matching-table"><thead><tr><th>Left material · original</th><th>Right material · original</th><th>Similarity / 100</th><th>Classification</th><th>Review status</th><th>Details</th></tr></thead><tbody id="matching-body"></tbody></table></div><div id="matching-empty" class="empty-state" hidden><h3 id="matching-empty-title">No matching run yet</h3><p id="matching-empty-copy">Normalize your imported materials, then run matching.</p></div>
-          <div class="pagination"><span id="matching-info" aria-live="polite"></span><div class="pagination-controls"><label for="matching-page-size">Rows per page</label><select id="matching-page-size"><option>10</option><option selected>20</option><option>50</option></select><button id="matching-previous" class="icon-button" aria-label="Previous matching page">‹</button><span id="matching-page-info">Page 1 of 1</span><button id="matching-next" class="icon-button" aria-label="Next matching page">›</button></div></div>
+        <div id="matching-progress" class="notice info" role="status" hidden></div>
+        <div id="matching-success" class="notice success" role="status" hidden></div>
+        <div id="matching-error" class="notice error" role="alert" hidden></div>
+
+        <article class="panel run-panel">
+          <div class="run-heading"><h2>Last run</h2><span class="run-id" id="matching-last-run">Not analyzed</span></div>
+          <p id="matching-scope" class="muted">Loading matching run…</p>
+          <p id="matching-attempt" class="muted" hidden></p>
+          <div id="matching-stale" class="notice warning" role="status" hidden></div>
+          <details id="matching-excluded" class="options compact"><summary id="matching-excluded-count">Excluded records</summary><ul id="matching-excluded-list" class="plain-list"></ul></details>
+        </article>
+
+        <div class="section-header"><div><h2>Candidate pairs</h2><p>Similarity is evidence for review, not proof of equivalence.</p></div></div>
+        <article class="panel flush" id="matching-results">
+          <div class="toolbar">
+            <label class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="matching-search" type="search" maxlength="200" aria-label="Search matching candidates" placeholder="Search code, source or description"></label>
+            <div class="toolbar-filters">
+              <label class="sr-only" for="matching-classification">Classification</label><select id="matching-classification"><option value="">All classifications</option><option value="POTENTIAL_DUPLICATE">Potential duplicate</option><option value="REVIEW_REQUIRED">Review required</option><option value="SPECIFICATION_CONFLICT">Specification conflict</option><option value="LOW_SIMILARITY">Low similarity</option></select>
+              <label class="sr-only" for="matching-category">Category</label><select id="matching-category"><option value="">All categories</option></select>
+              <label class="sr-only" for="matching-source">Source</label><select id="matching-source"><option value="">All sources</option></select>
+              <label class="sr-only" for="matching-sort">Sort</label><select id="matching-sort"><option value="score_desc">Highest similarity</option><option value="score_asc">Lowest similarity</option><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="classification">Classification</option></select>
+              <button id="matching-reset" class="button ghost" type="button">Reset</button>
+            </div>
+          </div>
+          <div id="matching-loading" class="loading-bar" role="status" hidden>Loading candidates…</div>
+          <div id="matching-list-error" class="notice error inset" role="alert" hidden></div>
+          <div class="table-scroll"><table class="data-table pair-table"><thead><tr><th>Left material</th><th>Right material</th><th>Similarity</th><th>Classification</th><th>Review</th><th><span class="sr-only">Details</span></th></tr></thead><tbody id="matching-body"></tbody></table></div>
+          <div id="matching-empty" class="empty-state" hidden>
+            <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span>
+            <h3 id="matching-empty-title">No matching run yet</h3><p id="matching-empty-copy">Normalize your imported materials, then run matching.</p>
+          </div>
+          <div class="pagination">
+            <span id="matching-info" aria-live="polite"></span>
+            <div class="pagination-controls">
+              <label class="page-size"><span>Rows</span><select id="matching-page-size"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option></select></label>
+              <button id="matching-previous" class="icon-button" type="button" aria-label="Previous matching page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+              <span id="matching-page-info" class="page-indicator">Page 1 of 1</span>
+              <button id="matching-next" class="icon-button" type="button" aria-label="Next matching page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
         </article>
       </section>
+
+      <!-- Conflicts -->
       <section id="page-conflicts" class="page" aria-labelledby="conflicts-title" hidden>
-        <div class="page-heading"><div><div class="eyebrow">TECHNICAL DIFFERENCES, MADE VISIBLE</div><h1 id="conflicts-title">Conflict detection</h1><p>Inspect written specification differences with original source evidence.</p></div><button id="conflicts-refresh" class="button secondary">Refresh conflicts</button></div>
-        <div class="notice review-notice">A high text similarity score never makes conflicting specifications equivalent. No records are merged or approved.</div><article class="panel run-context"><h2>Specification conflicts <span id="conflicts-count">—</span></h2><p id="conflicts-scope">Loading matching run…</p></article>
-        <article class="panel matching-results" id="conflicts-results"><div class="matching-toolbar"><label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input id="conflicts-search" type="search" maxlength="200" aria-label="Search conflicts" placeholder="Search snapshot codes, sources or descriptions…"></label><div class="matching-filters"><label>Category<select id="conflicts-category"><option value="">All categories</option></select></label><label>Conflict type<select id="conflicts-type"><option value="">All conflict types</option></select></label><label>Source<select id="conflicts-source"><option value="">All sources</option></select></label><label>Sort<select id="conflicts-sort"><option value="score_desc">Highest similarity</option><option value="score_asc">Lowest similarity</option><option value="newest">Newest candidate</option><option value="oldest">Oldest candidate</option></select></label><button id="conflicts-reset" class="text-button">Reset</button></div></div>
-          <div id="conflicts-loading" class="loading-line" role="status" hidden>Loading specification conflicts…</div><div id="conflicts-list-error" class="notice error" role="alert" hidden></div><div class="table-scroll"><table class="matching-table conflict-table"><thead><tr><th>Left material · original</th><th>Right material · original</th><th>Conflicting specifications and evidence</th><th>Details</th></tr></thead><tbody id="conflicts-body"></tbody></table></div><div id="conflicts-empty" class="empty-state" hidden><h3 id="conflicts-empty-title">No matching run yet</h3><p id="conflicts-empty-copy">Run AI Matching to inspect technical conflicts.</p></div>
-          <div class="pagination"><span id="conflicts-info" aria-live="polite"></span><div class="pagination-controls"><label for="conflicts-page-size">Rows per page</label><select id="conflicts-page-size"><option>10</option><option selected>20</option><option>50</option></select><button id="conflicts-previous" class="icon-button" aria-label="Previous conflict page">‹</button><span id="conflicts-page-info">Page 1 of 1</span><button id="conflicts-next" class="icon-button" aria-label="Next conflict page">›</button></div></div>
+        <div class="page-header">
+          <div><h1 id="conflicts-title">Conflicts <span class="count-pill" id="conflicts-count">—</span></h1><p>Pairs whose written specifications disagree. A conflict always blocks approval.</p></div>
+          <div class="page-actions"><button id="conflicts-refresh" class="button secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button></div>
+        </div>
+        <p id="conflicts-scope" class="scope-line">Loading matching run…</p>
+        <article class="panel flush" id="conflicts-results">
+          <div class="toolbar">
+            <label class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="conflicts-search" type="search" maxlength="200" aria-label="Search conflicts" placeholder="Search code, source or description"></label>
+            <div class="toolbar-filters">
+              <label class="sr-only" for="conflicts-category">Category</label><select id="conflicts-category"><option value="">All categories</option></select>
+              <label class="sr-only" for="conflicts-type">Conflict type</label><select id="conflicts-type"><option value="">All conflict types</option></select>
+              <label class="sr-only" for="conflicts-source">Source</label><select id="conflicts-source"><option value="">All sources</option></select>
+              <label class="sr-only" for="conflicts-sort">Sort</label><select id="conflicts-sort"><option value="score_desc">Highest similarity</option><option value="score_asc">Lowest similarity</option><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+              <button id="conflicts-reset" class="button ghost" type="button">Reset</button>
+            </div>
+          </div>
+          <div id="conflicts-loading" class="loading-bar" role="status" hidden>Loading conflicts…</div>
+          <div id="conflicts-list-error" class="notice error inset" role="alert" hidden></div>
+          <div class="table-scroll"><table class="data-table pair-table conflict-table"><thead><tr><th>Left material</th><th>Right material</th><th>Conflicting specifications</th><th><span class="sr-only">Details</span></th></tr></thead><tbody id="conflicts-body"></tbody></table></div>
+          <div id="conflicts-empty" class="empty-state" hidden>
+            <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3 id="conflicts-empty-title">No matching run yet</h3><p id="conflicts-empty-copy">Run AI Matching to inspect technical conflicts.</p>
+          </div>
+          <div class="pagination">
+            <span id="conflicts-info" aria-live="polite"></span>
+            <div class="pagination-controls">
+              <label class="page-size"><span>Rows</span><select id="conflicts-page-size"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option></select></label>
+              <button id="conflicts-previous" class="icon-button" type="button" aria-label="Previous conflict page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+              <span id="conflicts-page-info" class="page-indicator">Page 1 of 1</span>
+              <button id="conflicts-next" class="icon-button" type="button" aria-label="Next conflict page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
         </article>
+      </section>
+
+      <!-- Approval queue -->
+      <section id="page-approvals" class="page" aria-labelledby="approvals-title" hidden>
+        <div class="page-header">
+          <div><h1 id="approvals-title">Approval queue</h1><p>Review each candidate pair and record a decision.</p></div>
+          <div class="page-actions"><button id="approvals-refresh" class="button secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button></div>
+        </div>
+        <div id="approvals-error" class="notice error" role="alert" hidden></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label"><span>Pending</span><span class="dot neutral"></span></div><div class="stat-value" id="approval-pending">—</div><div class="stat-foot">Awaiting a decision</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Approved</span><span class="dot success"></span></div><div class="stat-value" id="approval-approved">—</div><div class="stat-foot">Mapped to a unified code</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Rejected</span><span class="dot danger"></span></div><div class="stat-value" id="approval-rejected">—</div><div class="stat-foot">Not the same material</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Deferred</span><span class="dot warning"></span></div><div class="stat-value" id="approval-deferred">—</div><div class="stat-foot">Waiting for evidence</div></article>
+        </div>
+        <p id="approvals-scope" class="scope-line">Loading matching scope…</p>
+        <article class="panel flush">
+          <div class="toolbar" id="approvals-toolbar">
+            <label class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="approvals-search" type="search" maxlength="200" placeholder="Search code, description or source" aria-label="Search codes, descriptions or sources"></label>
+            <div class="toolbar-filters">
+              <label class="sr-only" for="approvals-classification">Match type</label><select id="approvals-classification"><option value="">All match types</option><option value="POTENTIAL_DUPLICATE">Potential duplicate</option><option value="REVIEW_REQUIRED">Review required</option><option value="SPECIFICATION_CONFLICT">Specification conflict</option><option value="LOW_SIMILARITY">Low similarity</option></select>
+              <label class="sr-only" for="approvals-status">Decision status</label><select id="approvals-status"><option value="">All statuses</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="deferred">Deferred</option></select>
+              <label class="sr-only" for="approvals-category">Category</label><select id="approvals-category"><option value="">All categories</option></select>
+              <label class="sr-only" for="approvals-source">CPSE source</label><select id="approvals-source"><option value="">All sources</option></select>
+              <label class="sr-only" for="approvals-sort">Sort</label><select id="approvals-sort"><option value="score_desc">Highest similarity</option><option value="score_asc">Lowest similarity</option><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="status">Review status</option></select>
+            </div>
+          </div>
+          <div id="approvals-loading" class="loading-bar" role="status" hidden>Loading candidates…</div>
+          <div class="table-scroll"><table class="data-table pair-table"><thead><tr><th scope="col">Left material</th><th scope="col">Right material</th><th scope="col">Similarity</th><th scope="col">Classification</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="approvals-body"></tbody></table></div>
+          <div id="approvals-empty" class="empty-state" hidden></div>
+          <div class="pagination">
+            <span id="approvals-info" aria-live="polite"></span>
+            <div class="pagination-controls">
+              <label class="page-size"><span>Rows</span><select id="approvals-size"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option></select></label>
+              <button id="approvals-previous" class="icon-button" type="button" aria-label="Previous approvals page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+              <button id="approvals-next" class="icon-button" type="button" aria-label="Next approvals page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Unified materials -->
+      <section id="page-unified" class="page" aria-labelledby="unified-title" hidden>
+        <div class="page-header">
+          <div><h1 id="unified-title">Unified materials</h1><p>Master records created from approved pairs, with every mapped source.</p></div>
+          <div class="page-actions"><button id="unified-refresh" class="button secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button></div>
+        </div>
+        <div id="unified-error" class="notice error" role="alert" hidden></div>
+        <article class="panel flush">
+          <div class="toolbar" id="unified-toolbar">
+            <label class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="unified-search" type="search" maxlength="200" placeholder="Search unified or source codes" aria-label="Search codes or descriptions"></label>
+            <div class="toolbar-filters">
+              <label class="sr-only" for="unified-category">Category</label><select id="unified-category"><option value="">All categories</option></select>
+              <label class="sr-only" for="unified-source">CPSE source</label><select id="unified-source"><option value="">All sources</option></select>
+            </div>
+          </div>
+          <div id="unified-loading" class="loading-bar" role="status" hidden>Loading unified materials…</div>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">Unified code</th><th scope="col">Canonical description</th><th scope="col">Category</th><th scope="col">Mapped</th><th scope="col">Sources</th><th scope="col">Created</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead><tbody id="unified-body"></tbody></table></div>
+          <div id="unified-empty" class="empty-state" hidden></div>
+          <div class="pagination">
+            <span id="unified-info" aria-live="polite"></span>
+            <div class="pagination-controls">
+              <label class="page-size"><span>Rows</span><select id="unified-size"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option></select></label>
+              <button id="unified-previous" class="icon-button" type="button" aria-label="Previous unified page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+              <button id="unified-next" class="icon-button" type="button" aria-label="Next unified page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Analytics -->
+      <section id="page-analytics" class="page" aria-labelledby="analytics-title" hidden>
+        <div class="page-header">
+          <div><h1 id="analytics-title">Analytics</h1><p>Harmonization progress and how your catalogue breaks down.</p></div>
+          <div class="page-actions"><button id="analytics-refresh" class="button secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button></div>
+        </div>
+        <div id="analytics-error" class="notice error" role="alert" hidden></div>
+        <div id="analytics-loading" class="loading-bar" role="status" hidden>Loading analytics…</div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label"><span>Harmonization coverage</span><span class="dot success"></span></div><div class="stat-value" id="analytics-coverage">—</div><div class="stat-foot">Mapped / all source records</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Mapped records</span></div><div class="stat-value" id="analytics-mapped">—</div><div class="stat-foot">Source records with a unified code</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Unified groups</span></div><div class="stat-value" id="analytics-groups">—</div><div class="stat-foot">Master materials</div></article>
+          <article class="stat-card"><div class="stat-label"><span>Source records</span></div><div class="stat-value" id="analytics-total">—</div><div class="stat-foot">All imports, duplicates included</div></article>
+        </div>
+        <p id="analytics-scope" class="scope-line"></p>
+        <div id="analytics-charts" class="chart-grid"></div>
+        <div class="link-row"><a class="text-link" href="#exports">Export data<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="text-link" href="#audit">Audit history<svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      </section>
+
+      <!-- Audit history -->
+      <section id="page-audit" class="page" aria-labelledby="audit-title" hidden>
+        <div class="page-header">
+          <div><h1 id="audit-title">Audit history</h1><p>Every review decision, in order. Entries are append-only.</p></div>
+          <div class="page-actions"><button id="audit-refresh" class="button secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button></div>
+        </div>
+        <div id="audit-error" class="notice error" role="alert" hidden></div>
+        <article class="panel flush">
+          <div class="toolbar" id="audit-toolbar">
+            <label class="search-field"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="audit-reviewer" type="text" maxlength="200" placeholder="Exact reviewer name" aria-label="Exact reviewer identifier"></label>
+            <div class="toolbar-filters">
+              <label class="sr-only" for="audit-action">Action</label><select id="audit-action"><option value="">All actions</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="deferred">Deferred</option></select>
+              <label class="sr-only" for="audit-unified_id">Unified group ID</label><input id="audit-unified_id" type="number" min="1" placeholder="Group ID" class="narrow-input">
+            </div>
+          </div>
+          <div id="audit-loading" class="loading-bar" role="status" hidden>Loading audit events…</div>
+          <div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">Reviewer</th><th scope="col">Action</th><th scope="col">Reason</th><th scope="col">Candidate</th><th scope="col">Unified code</th><th scope="col">Time (UTC)</th></tr></thead><tbody id="audit-body"></tbody></table></div>
+          <div id="audit-empty" class="empty-state" hidden></div>
+          <div class="pagination">
+            <span id="audit-info" aria-live="polite"></span>
+            <div class="pagination-controls">
+              <label class="page-size"><span>Rows</span><select id="audit-size"><option value="10">10</option><option value="20" selected>20</option><option value="50">50</option></select></label>
+              <button id="audit-previous" class="icon-button" type="button" aria-label="Previous audit page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+              <button id="audit-next" class="icon-button" type="button" aria-label="Next audit page"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Exports -->
+      <section id="page-exports" class="page" aria-labelledby="exports-title" hidden>
+        <div class="page-header">
+          <div><h1 id="exports-title">Exports</h1><p>Download database snapshots as CSV or Excel.</p></div>
+          <div class="page-actions"><button id="exports-refresh" class="button secondary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh</button></div>
+        </div>
+        <div id="exports-error" class="notice error" role="alert" hidden></div>
+        <article class="panel export-options">
+          <p id="exports-scope" class="muted">Pair exports use the latest completed matching run.</p>
+          <label class="checkbox"><input type="checkbox" id="exports-current-run"><span>Pin match and conflict exports to the displayed run</span></label>
+          <p class="hint">Tip: when opening CSV files in Excel, import code columns as Text to keep leading zeros. XLSX files already store them as text.</p>
+        </article>
+        <div id="export-grid" class="export-grid"></div>
+        <p id="exports-feedback" class="export-feedback" role="status"></p>
       </section>
     </main>
-    <footer class="app-footer"><span>MATRIQ AI <span class="footer-separator">/</span> Industrial material intelligence</span><span>Built for a more connected catalogue.</span></footer>
   </div>
-  <dialog id="reprocess-dialog" class="confirmation-dialog" aria-labelledby="reprocess-title" aria-describedby="reprocess-description"><div class="confirmation-content"><span class="stat-icon amber"><svg class="icon"><use href="#i-refresh"/></svg></span><h2 id="reprocess-title">Reprocess material records?</h2><p id="reprocess-description"></p><p>This replaces derived normalization results using the current rules. Original descriptions, material codes and provenance stay unchanged.</p><div class="dialog-actions"><button class="button secondary" id="cancel-reprocess" autofocus>Cancel</button><button class="button primary" id="confirm-reprocess">Confirm reprocess</button></div></div></dialog>
-  <dialog id="attributes-dialog" class="attributes-drawer" aria-labelledby="attributes-title" aria-describedby="attributes-subtitle"><header class="drawer-header"><div><div class="eyebrow">SOURCE-BACKED MATERIAL DETAILS</div><h2 id="attributes-title">Technical attributes</h2><p id="attributes-subtitle">Original values, normalized fields and extraction evidence.</p></div><button id="close-attributes" class="icon-button" aria-label="Close attributes" autofocus><svg class="icon"><use href="#i-close"/></svg></button></header><div class="drawer-body"><div id="attributes-loading" class="loading-line" role="status">Loading material attributes…</div><div id="attributes-error" class="notice error" role="alert" hidden></div><div id="attributes-content"></div></div></dialog>
-  <dialog id="match-dialog" class="attributes-drawer match-drawer" aria-labelledby="match-title" aria-describedby="match-subtitle"><header class="drawer-header"><div><div class="eyebrow">EXPLAINABLE PAIR COMPARISON</div><h2 id="match-title">Matching details</h2><p id="match-subtitle">Original snapshots, similarity and technical evidence.</p></div><button id="close-match" class="icon-button" aria-label="Close matching details" autofocus>×</button></header><div class="drawer-body"><div id="match-loading" class="loading-line" role="status" hidden>Loading candidate details…</div><div id="match-error" class="notice error" role="alert" hidden></div><div id="match-content"></div></div></dialog>
-  <noscript><div class="noscript-warning">Enable JavaScript to load the dashboard and import materials. <a href="/docs">API documentation</a> remains available.</div></noscript>
+
+  <!-- Dialogs -->
+  <dialog id="reprocess-dialog" class="modal" aria-labelledby="reprocess-title" aria-describedby="reprocess-description">
+    <div class="modal-body">
+      <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></span>
+      <h2 id="reprocess-title">Reprocess material records?</h2>
+      <p id="reprocess-description"></p>
+      <p class="muted">Derived results are replaced using the current rules. Original codes, descriptions and provenance stay unchanged.</p>
+      <div class="modal-actions"><button class="button secondary" id="cancel-reprocess" type="button" autofocus>Cancel</button><button class="button primary" id="confirm-reprocess" type="button">Reprocess</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="attributes-dialog" class="drawer" aria-labelledby="attributes-title" aria-describedby="attributes-subtitle">
+    <header class="drawer-header">
+      <div><p class="eyebrow">Material details</p><h2 id="attributes-title">Technical attributes</h2><p id="attributes-subtitle">Original values, normalized fields and source evidence.</p></div>
+      <button id="close-attributes" class="icon-button" type="button" aria-label="Close attributes" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="drawer-body">
+      <div id="attributes-loading" class="loading-bar" role="status">Loading attributes…</div>
+      <div id="attributes-error" class="notice error" role="alert" hidden></div>
+      <div id="attributes-content"></div>
+    </div>
+  </dialog>
+
+  <dialog id="match-dialog" class="drawer wide" aria-labelledby="match-title" aria-describedby="match-subtitle">
+    <header class="drawer-header">
+      <div><p class="eyebrow">Pair comparison</p><h2 id="match-title">Matching details</h2><p id="match-subtitle">Snapshots, similarity scores and technical evidence.</p></div>
+      <button id="close-match" class="icon-button" type="button" aria-label="Close matching details" autofocus><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="drawer-body">
+      <div id="match-loading" class="loading-bar" role="status" hidden>Loading candidate…</div>
+      <div id="match-error" class="notice error" role="alert" hidden></div>
+      <div id="match-content"></div>
+    </div>
+  </dialog>
+
+  <dialog id="governance-dialog" class="drawer wide" aria-labelledby="governance-dialog-title">
+    <header class="drawer-header">
+      <div><p class="eyebrow">Human review</p><h2 id="governance-dialog-title">Review material pair</h2></div>
+      <button id="governance-close" class="icon-button" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="drawer-body">
+      <div id="governance-dialog-error" class="notice error" role="alert" hidden></div>
+      <div id="governance-detail"></div>
+    </div>
+  </dialog>
+
+  <noscript><div class="noscript-warning">Enable JavaScript to use MATRIQ AI. The <a href="/docs">API documentation</a> remains available.</div></noscript>
 </body>
 </html>

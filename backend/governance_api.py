@@ -7,6 +7,7 @@ from fastapi.responses import Response
 
 from backend.review_models import DecisionRequest, Status
 from backend.services.exports import build_export
+from backend.services.matching_config import Classification
 from backend.services.governance import GovernanceError, decide
 from backend.services.governance_queries import analytics, audit_log, list_approvals, list_unified, unified_detail
 
@@ -25,10 +26,13 @@ def perform(function,*args,**kwargs):
 
 @router.get('/api/approvals')
 def approvals(request:Request,run_id:int|None=Query(None,gt=0,le=2**63-1),status:Status|None=None,
+              classification:Classification|None=None,
               search:str|None=Query(None,max_length=200),sort:Literal['score_desc','score_asc','newest','oldest','status']='score_desc',
               category:str|None=Query(None,max_length=200),source:str|None=Query(None,max_length=200),
               limit:int=Query(100,ge=1,le=1000),offset:int=Query(0,ge=0)):
-    return perform(list_approvals,request.app.state.db_path,run_id=run_id,status=status,category=category,source=source,search=search,sort=sort,limit=limit,offset=offset)
+    return perform(list_approvals,request.app.state.db_path,run_id=run_id,status=status,
+                   classification=classification.value if classification else None,
+                   category=category,source=source,search=search,sort=sort,limit=limit,offset=offset)
 
 
 @router.post('/api/approvals/{candidate_id}/decision')
