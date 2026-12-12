@@ -36,7 +36,6 @@ data/*
 !data/test_materials.csv
 !data/sample_materials.xlsx
 !data/ground_truth_pairs.csv
-!data/sample_inventory.csv
 !data/README.md
 !data/DATASET_METADATA.json
 node_modules/
@@ -46,6 +45,11 @@ node_modules/
 *.sqlite-*
 *.sqlite3
 *.sqlite3-*
+*.matching.lock
+backups/
+backup/
+*.bak
+*.backup
 
 # Private credentials and key material
 .aws/
@@ -60,8 +64,8 @@ credentials.json
 service-account*.json
 
 # Editor and OS files
-.vscode/*
-!.vscode/settings.json
+.vscode/
 .idea/
 .DS_Store
 Thumbs.db
+desktop.ini

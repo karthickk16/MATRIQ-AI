@@ -15,8 +15,10 @@ challenges; they are not procurement specifications or interchangeability approv
   not AI predictions**. There are no confidence scores or model results.
 - `test_materials.csv`: two synthetic smoke-test rows from fictional CPSE-A and
   CPSE-B. These user-supplied demonstration rows are not real CPSE records.
+- `extra_materials.csv`: 100 more synthetic demo records (codes 000021-000040),
+  same five columns. See [Extra demo data](#extra-demo-data) below.
 - `DATASET_METADATA.json`: machine-readable provenance, record counts and label
-  semantics for all four shipped dataset files. Keep this metadata and guide
+  semantics for all shipped dataset files. Keep this metadata and guide
   alongside CSV/XLSX copies; CSV headers are left import-compatible.
 
 Each source has 20 records. The 20 families contain bolts (3), nuts (2), bearings
@@ -70,3 +72,27 @@ inserted into your existing SQLite database by dataset generation.
 
 When reading with Pandas, use `dtype=str, keep_default_na=False` for both CSV and
 XLSX to preserve identifiers and literal text. Read XLSX with `engine="openpyxl"`.
+
+## Extra demo data
+
+`extra_materials.csv` adds 20 more synthetic item families (100 records, 20 per
+fictional source) in the same eight supported categories: bolts, nuts, pipes,
+valves, pumps, motors and electrical components (no new bearings, because the
+extractor only recognizes bearing models 6205 and 6206). Codes run from 000021 to
+000040, so they never collide with `sample_materials.csv`. The model numbers
+(for example `CX-32D`) are invented.
+
+The pattern matches the first sample: CPSE-A, B and C write the same item in full,
+abbreviated and messy styles; CPSE-D and CPSE-E each change one written
+specification. The difference is that most new families state every
+specification the matcher requires (thread pitch, rpm, power, a stainless grade,
+a model number), so A/B/C produce clean **potential duplicate** suggestions
+rather than manual-review cases. Families 000025 (carbon-steel nut, no material
+grade) and 000040 (MCB, no model number or power) deliberately stay
+review-required. These intentions are documented in
+`scripts/generate_extra_sample_data.py`; they are not added to
+`ground_truth_pairs.csv`, so the evaluation reports stay reproducible.
+
+For a clean demo database, import `sample_materials.csv` and
+`extra_materials.csv` **once each** (200 records), then run normalization and
+matching. Importing the same file twice creates exact copies of every record.

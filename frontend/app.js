@@ -1,56 +1,81 @@
-/* Served by FastAPI the API is same-origin; opened via Live Server it calls
-   http://127.0.0.1:8000 (the backend allows local origins via CORS). */
+/* Core workspace: navigation, dashboard, import, registry, normalization and the attribute drawer.
+   The API is served from the same origin. API values are always rendered as text, never as HTML. */
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  // Empty when FastAPI serves the page; the backend URL when opened via Live Server.
-  const API_BASE = (document.querySelector('meta[name="matriq-api-base"]') || {}).content || '';
   const number = new Intl.NumberFormat();
-  const state = { materials: [], stats: null, normalizationStats: null, page: 1, size: 20, comparisonPage: 1, file: null, uploading: false, refreshing: false, normalizing: false, loaded: false, drawerRequest: 0, drawerOpener: null };
-  // Day 3 pages are rendered by day3.js; this file owns routing and Day 1/2 behaviour.
-  const titles = { dashboard: 'Dashboard', import: 'Import Materials', registry: 'Material Registry', normalization: 'Data Normalization',
-    matching: 'AI Matching', conflicts: 'Conflict Detection', approvals: 'Approval Queue', analytics: 'CNMC & Procurement' };
+  const MOBILE_BREAKPOINT = 960;
+  const PAGES = {
+    dashboard: 'Dashboard', import: 'Import', registry: 'Registry', normalization: 'Normalization',
+    matching: 'AI Matching', conflicts: 'Conflicts', approvals: 'Approvals', unified: 'Unified Materials',
+    analytics: 'Analytics', audit: 'Audit History', exports: 'Exports',
+  };
+  const STATE_LABELS = { raw: 'Pending', normalized: 'Normalized', warning: 'Warning', failed: 'Failed' };
+  const state = {
+    materials: [], stats: null, normalizationStats: null, page: 1, size: 20, comparisonPage: 1, file: null,
+    uploading: false, refreshing: false, normalizing: false, matching: false, loaded: false, drawerRequest: 0, drawerOpener: null,
+  };
 
-  // Always create text nodes for API values. Imported content is never HTML.
+  // ---------- Small DOM helpers ----------
   function element(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
     if (text !== undefined) node.textContent = String(text);
     return node;
   }
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', `#i-${name}`);
+    svg.append(use);
+    return svg;
+  }
+  function cell(label, className = '', text) {
+    const td = element('td', className, text);
+    if (label) td.dataset.label = label;
+    return td;
+  }
   function showNotice(id, message) {
     $(id).textContent = message;
     $(id).hidden = !message;
   }
+  function readable(name) { return String(name).replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase()); }
+  function plural(count, word) { return `${number.format(count)} ${word}${count === 1 ? '' : 's'}`; }
+
+  // ---------- API ----------
   function errorText(detail) {
     if (typeof detail === 'string') return detail;
     if (Array.isArray(detail)) return detail.map((error) => error.msg || 'Invalid request.').join(' ');
+    if (detail?.message) return detail.message;
     return 'The request could not be completed. Please try again.';
   }
   async function api(path, options = {}) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), options.method === 'POST' ? 120000 : 30000);
     try {
-      const response = await fetch(API_BASE + path, { ...options, signal: controller.signal });
+      const response = await fetch(path, { ...options, signal: controller.signal });
       let body;
       try { body = await response.json(); }
-      catch { throw new Error(`The backend returned an unreadable response (HTTP ${response.status}). Refresh the data before retrying.`); }
+      catch { throw new Error(`The server returned an unreadable response (HTTP ${response.status}). Refresh and try again.`); }
       if (!response.ok) throw new Error(errorText(body.detail));
       return body;
     } catch (error) {
-      if (error.name === 'AbortError') throw new Error('The request timed out. Check the backend connection. Processing may still finish; refresh the data before retrying.');
-      if (error instanceof TypeError) throw new Error('Cannot reach the backend. Check that the local server is running.');
+      if (error.name === 'AbortError') throw new Error('The request timed out. Processing may still finish — refresh before retrying.');
+      if (error instanceof TypeError) throw new Error('Cannot reach the backend. Check that the server is running.');
       throw error;
     } finally { clearTimeout(timeout); }
   }
   async function loadMaterials() {
     const rows = [];
-    // The backend caps individual pages at 1,000 rows. Load each page so filters
-    // and search operate across the entire registry, not just its first page.
+    // The backend caps pages at 1,000 rows; load every page so search covers the whole registry.
     for (let offset = 0; ; offset += 1000) {
       const batch = await api(`/api/materials?limit=1000&offset=${offset}&include_normalization=true`);
       if (!Array.isArray(batch)) throw new Error('Unexpected registry response from the backend.');
-      if (batch.some((row) => !['pending', 'successful', 'failed'].includes(row.normalization_status) || !Array.isArray(row.normalization_warnings))) throw new Error('Normalization summaries are unavailable. Restart the backend with the updated code.');
+      if (batch.some((row) => !['pending', 'successful', 'failed'].includes(row.normalization_status) || !Array.isArray(row.normalization_warnings))) {
+        throw new Error('Normalization summaries are unavailable. Restart the backend with the updated code.');
+      }
       rows.push(...batch);
       if (batch.length < 1000) return rows;
     }
@@ -59,6 +84,8 @@
     $('connection').className = `connection ${ok ? 'online' : 'offline'}`;
     $('connection-text').textContent = ok ? 'Backend connected' : 'Backend unavailable';
   }
+
+  // ---------- Filters ----------
   function setSelect(id, values, label) {
     const select = $(id), previous = select.value;
     select.replaceChildren(new Option(label, ''));
@@ -69,79 +96,134 @@
     const select = $('category-filter'), previous = select.value;
     const categories = [...new Set(state.materials.map((row) => row.category))];
     categories.sort((a, b) => String(a ?? '').localeCompare(String(b ?? '')));
-    // JSON distinguishes a real category string from SQL NULL. A magic string
-    // sentinel can collide with imported data and select the wrong records.
+    // JSON keeps a real category string distinct from SQL NULL, so no sentinel can collide with data.
     select.replaceChildren(new Option('All categories', ''), ...categories.map((value) =>
       new Option(value === null ? 'Uncategorized' : value, JSON.stringify(value))));
     if ([...select.options].some((option) => option.value === previous)) select.value = previous;
   }
-  function statusCell(value) {
-    const cell = element('td');
-    const text = value === 'imported' ? 'Imported' : (value || '—');
-    cell.append(element('span', value === 'imported' ? 'status-tag' : 'source-tag', text));
-    return cell;
+
+  // ---------- Normalization state ----------
+  function materialState(row) {
+    if (row.normalization_status === 'failed') return 'failed';
+    if (row.normalization_status === 'pending') return 'raw';
+    if ((row.normalization_warnings || []).length) return 'warning';
+    return 'normalized';
   }
+  function stateBadge(row) {
+    const key = materialState(row);
+    return element('span', `state-badge state-${key}`, STATE_LABELS[key]);
+  }
+  function matchesSearch(row, search) {
+    return !search || [row.source_material_code, row.description, row.normalized_description, row.source_cpse, row.category,
+      row.normalized_category, row.uom, row.normalized_uom, row.status].some((value) => String(value || '').toLocaleLowerCase().includes(search));
+  }
+  function attributesButton(row) {
+    const button = element('button', 'details-button', 'View Attributes');
+    button.type = 'button';
+    button.disabled = row.normalization_status === 'pending';
+    button.setAttribute('aria-label', `View attributes for ${row.source_material_code} from ${row.source_cpse}`);
+    button.title = button.disabled ? 'Normalize this record to view its attributes.' : 'Open values, attributes and source evidence';
+    button.addEventListener('click', () => openAttributes(row.id, button));
+    return button;
+  }
+
+  // ---------- Tables ----------
   function materialRow(row, recent = false) {
     const tr = element('tr');
-    const description = element('td', 'description');
+    const description = cell('Description', 'description');
     const preview = element('div', 'registry-description', row.description);
     if (row.description.length > 250) { preview.tabIndex = 0; preview.setAttribute('aria-label', 'Scrollable original material description'); }
     description.append(preview);
-    tr.append(element('td', 'material-code', row.source_material_code), description);
-    const source = element('td');
+    const source = cell('Source');
     source.append(element('span', 'source-tag', row.source_cpse));
-    tr.append(source, element('td', '', row.category || 'Uncategorized'));
-    if (!recent) tr.append(element('td', '', row.uom || '—'));
-    tr.append(statusCell(row.status));
+    tr.append(cell('Material code', 'material-code', row.source_material_code), description, source, cell('Category', '', row.category || 'Uncategorized'));
+    if (!recent) tr.append(cell('UOM', '', row.uom || '—'));
+    const status = cell(recent ? 'Status' : 'Import');
+    status.append(element('span', row.status === 'imported' ? 'status-tag' : 'source-tag', row.status === 'imported' ? 'Imported' : (row.status || '—')));
+    tr.append(status);
     if (!recent) {
-      const normalized = element('td', 'normalization-state-cell');
+      const normalized = cell('Normalization');
       normalized.append(stateBadge(row));
-      const details = element('td');
+      const details = cell('', 'actions');
       details.append(attributesButton(row));
       tr.append(normalized, details);
     }
     return tr;
+  }
+
+  // ---------- Dashboard ----------
+  function renderNormalizationMetrics() {
+    const stats = state.normalizationStats;
+    const mapping = { normalized: 'successful', pending: 'pending', warnings: 'records_with_warnings', failed: 'failed' };
+    Object.entries(mapping).forEach(([id, key]) => {
+      $(`dashboard-${id}`).textContent = stats ? number.format(stats[key]) : '—';
+      $(`normalization-${id === 'normalized' ? 'successful' : id}`).textContent = stats ? number.format(stats[key]) : '—';
+    });
+    const bar = $('dashboard-normalization-bar');
+    bar.replaceChildren();
+    if (!stats) return;
+    const parts = [['success', stats.successful - stats.records_with_warnings], ['warning', stats.records_with_warnings], ['danger', stats.failed], ['neutral', stats.pending]];
+    const total = parts.reduce((sum, [, value]) => sum + Math.max(0, value), 0);
+    if (!total) return;
+    parts.forEach(([kind, value]) => {
+      if (value <= 0) return;
+      const segment = element('span', kind);
+      segment.style.width = `${(value / total) * 100}%`;
+      bar.append(segment);
+    });
   }
   function renderDashboard() {
     $('total-materials').textContent = state.stats ? number.format(state.stats.total_materials) : '—';
     $('total-sources').textContent = state.stats ? number.format(state.stats.total_cpses) : '—';
     $('nav-count').textContent = state.loaded ? number.format(state.materials.length) : '—';
     renderNormalizationMetrics();
-    $('category-chart').replaceChildren();
+
+    const chart = $('category-chart');
+    chart.replaceChildren();
     const categories = state.stats ? [...state.stats.by_category].sort((a, b) => b.count - a.count) : [];
-    $('category-count').textContent = state.stats ? `${categories.length} ${categories.length === 1 ? 'category' : 'categories'}` : 'Unavailable';
-    if (!categories.length) $('category-chart').append(element('p', 'empty-copy', state.stats ? 'Category composition will appear after your first import.' : 'Category data is unavailable. Refresh to reconnect.'));
+    $('category-count').textContent = state.stats ? `${number.format(categories.length)} ${categories.length === 1 ? 'category' : 'categories'}` : 'Unavailable';
+    if (!categories.length) chart.append(element('p', 'empty-copy', state.stats ? 'Categories appear after your first import.' : 'Category data is unavailable. Refresh to reconnect.'));
     const max = Math.max(1, ...categories.map((item) => item.count));
-    categories.forEach((item) => {
-      const row = element('div', 'category-row');
-      const name = element('span', 'category-name', item.category || 'Uncategorized');
+    categories.slice(0, 10).forEach((item) => {
+      const row = element('div', 'bar-row');
+      const name = element('span', 'bar-name', item.category || 'Uncategorized');
       name.title = item.category || 'Uncategorized';
-      const track = element('div', 'category-track');
-      const fill = element('div', 'category-fill');
-      fill.style.width = `${Math.max(0, Math.min(100, item.count / max * 100))}%`;
+      const track = element('div', 'bar-track');
+      const fill = element('div', 'bar-fill');
+      fill.style.width = `${Math.max(2, Math.min(100, (item.count / max) * 100))}%`;
       track.append(fill);
-      row.append(name, track, element('span', 'category-number', number.format(item.count)));
-      $('category-chart').append(row);
+      row.append(name, track, element('span', 'bar-value', number.format(item.count)));
+      chart.append(row);
     });
-    $('source-list').replaceChildren();
+    if (categories.length > 10) chart.append(element('p', 'empty-copy', `+ ${number.format(categories.length - 10)} more categories`));
+
+    const sourceList = $('source-list');
+    sourceList.replaceChildren();
     const sources = new Map();
     state.materials.forEach((row) => sources.set(row.source_cpse, (sources.get(row.source_cpse) || 0) + 1));
-    [...sources].sort((a, b) => b[1] - a[1]).forEach(([name, count]) => {
+    [...sources].sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([name, count]) => {
       const row = element('div', 'source-item');
       const total = element('span', 'source-total', number.format(count));
-      total.append(element('small', '', count === 1 ? 'material' : 'materials'));
-      row.append(element('span', 'source-avatar', (String(name).replace(/^CPSE[\s_-]*/i, '') || String(name)).slice(0, 2).toUpperCase()), element('span', 'source-name', name), total);
-      $('source-list').append(row);
+      total.append(element('small', '', count === 1 ? 'record' : 'records'));
+      const label = element('span', 'source-name', name);
+      label.title = name;
+      row.append(element('span', 'avatar', name.slice(0, 2).toUpperCase()), label, total);
+      sourceList.append(row);
     });
-    if (!sources.size) $('source-list').append(element('p', 'empty-copy', state.loaded ? 'Your imported sources will appear here.' : 'Source data is unavailable.'));
+    if (sources.size > 8) sourceList.append(element('p', 'empty-copy', `+ ${number.format(sources.size - 8)} more sources`));
+    if (!sources.size) sourceList.append(element('p', 'empty-copy', state.loaded ? 'Imported sources appear here.' : 'Source data is unavailable.'));
+
     $('recent-body').replaceChildren(...state.materials.slice(-5).reverse().map((row) => materialRow(row, true)));
     $('recent-empty').hidden = !state.loaded || state.materials.length > 0;
   }
+
+  // ---------- Registry ----------
   function renderRegistry() {
     const search = $('registry-search').value.trim().toLocaleLowerCase();
     const cpse = $('cpse-filter').value, category = $('category-filter').value;
     const normalizedState = $('normalization-filter').value;
-    const rows = state.materials.filter((row) => (!cpse || row.source_cpse === cpse) && (!category || JSON.stringify(row.category) === category) && (!normalizedState || materialState(row) === normalizedState) && matchesSearch(row, search));
+    const rows = state.materials.filter((row) => (!cpse || row.source_cpse === cpse) && (!category || JSON.stringify(row.category) === category)
+      && (!normalizedState || materialState(row) === normalizedState) && matchesSearch(row, search));
     const pages = Math.max(1, Math.ceil(rows.length / state.size));
     state.page = Math.max(1, Math.min(state.page, pages));
     const start = (state.page - 1) * state.size;
@@ -149,63 +231,63 @@
     $('registry-title-count').textContent = state.loaded ? number.format(state.materials.length) : '—';
     $('registry-empty').hidden = rows.length > 0 || state.refreshing;
     $('registry-empty-title').textContent = !state.loaded ? 'Registry unavailable' : state.materials.length ? 'No matching materials' : 'No materials yet';
-    $('registry-empty-copy').textContent = !state.loaded ? 'Refresh the dashboard to try loading your data again.' : state.materials.length ? 'Try another search or reset your source and category filters.' : 'Import a catalogue to populate your registry.';
-    $('pagination-info').textContent = state.loaded ? rows.length ? `Showing ${number.format(start + 1)}–${number.format(Math.min(start + state.size, rows.length))} of ${number.format(rows.length)} materials` : '0 materials' : 'No records loaded';
+    $('registry-empty-copy').textContent = !state.loaded ? 'Refresh the dashboard to try again.' : state.materials.length ? 'Try a different search or reset the filters.' : 'Import a catalogue to populate your registry.';
+    $('pagination-info').textContent = state.loaded ? rows.length ? `${number.format(start + 1)}–${number.format(Math.min(start + state.size, rows.length))} of ${plural(rows.length, 'material')}` : '0 materials' : 'No records loaded';
     $('page-info').textContent = `Page ${state.page} of ${pages}`;
     $('previous-page').disabled = state.page <= 1;
     $('next-page').disabled = state.page >= pages;
   }
+
+  // ---------- Refresh ----------
   async function refresh() {
     if (state.refreshing) return false;
     state.refreshing = true;
-    $('upload-button').disabled = true;
-    $('refresh-button').disabled = true;
     $('refresh-button').classList.add('spinning');
     $('registry-loading').hidden = false;
     showNotice('global-error', '');
     syncBusyControls();
-    const results = await Promise.allSettled([api('/api/health'), api('/api/stats'), loadMaterials(), api('/api/normalization/stats')]);
-    const online = results[0].status === 'fulfilled' && results[0].value.status === 'ok';
-    connection(online);
-    if (!online && API_BASE && window.MATRIQ_SERVER_HELP) window.MATRIQ_SERVER_HELP(`This page is open in Live Server, but the backend at ${API_BASE} is not answering.`);
+    const results = await Promise.allSettled([api('/api/health'), api('/api/stats'), loadMaterials(), api('/api/normalization/stats'), api('/api/runtime')]);
+    const runtime = results[4].status === 'fulfilled' ? results[4].value : null;
+    $('storage-warning').hidden = !runtime?.ephemeral_storage;
+    $('storage-warning').textContent = runtime?.ephemeral_storage ? runtime.message : '';
+    connection(results[0].status === 'fulfilled' && results[0].value.status === 'ok');
     state.stats = results[1].status === 'fulfilled' ? results[1].value : null;
     state.loaded = results[2].status === 'fulfilled';
     state.materials = state.loaded ? results[2].value : [];
     state.normalizationStats = results[3].status === 'fulfilled' ? results[3].value : null;
-    setSelect('cpse-filter', state.materials.map((row) => row.source_cpse), 'All CPSE sources');
+    setSelect('cpse-filter', state.materials.map((row) => row.source_cpse), 'All sources');
     setCategorySelect();
     const errors = results.filter((result) => result.status === 'rejected');
     if (errors.length) showNotice('global-error', `Some workspace data could not be loaded. ${errors[0].reason.message}`);
     const ok = errors.length === 0;
-    $('last-updated').textContent = ok ? `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Refresh incomplete';
+    $('last-updated').textContent = ok ? `updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'refresh incomplete';
     state.refreshing = false;
-    $('refresh-button').disabled = state.uploading;
-    $('upload-button').disabled = state.uploading || !state.file;
     $('refresh-button').classList.remove('spinning');
     $('registry-loading').hidden = true;
     renderDashboard();
     renderRegistry();
     renderComparisons();
     syncBusyControls();
-    window.dispatchEvent(new CustomEvent('matriq:refreshed', { detail: { stats: state.stats, normalization: state.normalizationStats, connected: results[0].status === 'fulfilled' } }));
+    window.dispatchEvent(new CustomEvent('matriq:workspace-refreshed'));
     return ok;
   }
+
+  // ---------- Navigation ----------
+  function isMobile() { return window.innerWidth <= MOBILE_BREAKPOINT; }
   function closeMenu() {
     const wasOpen = $('sidebar').classList.contains('open');
     $('sidebar').classList.remove('open');
-    $('sidebar').inert = window.innerWidth <= 760;
+    $('sidebar').inert = isMobile();
     $('sidebar-overlay').hidden = true;
     $('menu-toggle').setAttribute('aria-expanded', 'false');
     if (wasOpen) $('menu-toggle').focus();
   }
   function route() {
     let page = location.hash.slice(1) || 'dashboard';
-    if (!titles[page]) page = 'dashboard';
-    Object.keys(titles).forEach((name) => $(`page-${name}`).hidden = name !== page);
-    const title = titles[page];
-    $('breadcrumb-current').textContent = title;
-    document.title = `${title} · MATRIQ AI`;
-    window.dispatchEvent(new CustomEvent('matriq:route', { detail: { page } }));
+    if (!Object.hasOwn(PAGES, page)) page = 'dashboard';
+    Object.keys(PAGES).forEach((name) => { $(`page-${name}`).hidden = name !== page; });
+    $('breadcrumb-current').textContent = PAGES[page];
+    document.title = `${PAGES[page]} · MATRIQ AI`;
     document.querySelectorAll('.nav-item').forEach((link) => {
       const active = link.dataset.page === page;
       link.classList.toggle('active', active);
@@ -215,6 +297,9 @@
     $('main-content').focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
+
+  // ---------- Import ----------
+  function formatSize(bytes) { return bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(2)} MB`; }
   function selectFile(file) {
     if (state.uploading) return;
     showNotice('upload-error', '');
@@ -225,22 +310,20 @@
     else if (file && file.size === 0) showNotice('upload-error', 'This file is empty. Choose a catalogue with a header and data rows.');
     else state.file = file || null;
     $('selected-file').hidden = !state.file;
-    $('upload-button').disabled = !state.file || state.refreshing || state.normalizing;
     if (state.file) {
       $('file-name').textContent = state.file.name;
-      $('file-size').textContent = `${state.file.size < 1024 * 1024 ? `${(state.file.size / 1024).toFixed(1)} KB` : `${(state.file.size / 1024 / 1024).toFixed(2)} MB`} · Ready to validate`;
+      $('file-size').textContent = `${formatSize(state.file.size)} · ready to import`;
     }
+    syncBusyControls();
   }
   async function importFile(event) {
     event.preventDefault();
-    if (!state.file || state.uploading || state.refreshing || state.normalizing) return;
+    if (!state.file || state.uploading || state.refreshing || state.normalizing || state.matching) return;
     state.uploading = true;
     syncBusyControls();
-    $('refresh-button').disabled = true;
-    $('upload-button').disabled = true;
     $('remove-file').disabled = true;
     $('drop-zone').classList.add('busy');
-    $('upload-button-text').textContent = 'Validating & importing…';
+    $('upload-button-text').textContent = 'Importing…';
     $('upload-button').classList.add('spinning');
     showNotice('upload-error', '');
     showNotice('upload-success', '');
@@ -249,19 +332,17 @@
     try {
       const result = await api('/api/import', { method: 'POST', body: form });
       connection(true);
-      // Report the actual server count, then refresh both views from SQLite.
+      // Report the server's own count, then reload every view from the database.
       const message = `Successfully imported ${number.format(result.imported_count)} ${result.imported_count === 1 ? 'record' : 'records'} from ${result.source_filename}.`;
       state.file = null;
       $('file-input').value = '';
       $('selected-file').hidden = true;
       showNotice('upload-success', message);
       const refreshed = await refresh();
-      if (!refreshed) showNotice('upload-success', `${message} The import is saved, but workspace refresh was incomplete. Use Refresh on the dashboard; do not re-import to refresh.`);
+      if (!refreshed) showNotice('upload-success', `${message} The import is saved, but the workspace refresh was incomplete. Use Refresh on the dashboard — do not import again.`);
     } catch (error) { showNotice('upload-error', error.message); }
     finally {
       state.uploading = false;
-      $('refresh-button').disabled = state.refreshing;
-      $('upload-button').disabled = !state.file;
       $('remove-file').disabled = false;
       $('drop-zone').classList.remove('busy');
       $('upload-button').classList.remove('spinning');
@@ -270,56 +351,30 @@
     }
   }
 
-  // Day 2 summaries are loaded in pages; detailed evidence is fetched on demand.
-  function materialState(row) {
-    if (row.normalization_status === 'failed') return 'failed';
-    if (row.normalization_status === 'pending') return 'raw';
-    if ((row.normalization_warnings || []).length) return 'warning';
-    return 'normalized';
-  }
-  function stateBadge(row) {
-    const key = materialState(row);
-    return element('span', `state-badge state-${key}`, { raw: 'Raw · Pending', normalized: 'Normalized', warning: 'Warning', failed: 'Failed' }[key]);
-  }
-  function matchesSearch(row, search) {
-    return !search || [row.source_material_code, row.description, row.normalized_description, row.source_cpse, row.category, row.normalized_category, row.uom, row.normalized_uom, row.status].some((value) => String(value || '').toLocaleLowerCase().includes(search));
-  }
-  function attributesButton(row) {
-    const button = element('button', 'details-button', 'View Attributes');
-    button.type = 'button';
-    button.disabled = row.normalization_status === 'pending';
-    button.setAttribute('aria-label', `View attributes for ${row.source_material_code} from ${row.source_cpse}`);
-    button.title = button.disabled ? 'Process this material to view extracted attributes.' : 'Open original values, attributes and source evidence';
-    button.addEventListener('click', () => openAttributes(row.id, button));
-    return button;
-  }
-  function renderNormalizationMetrics() {
-    const stats = state.normalizationStats;
-    const mapping = { normalized: 'successful', pending: 'pending', warnings: 'records_with_warnings', failed: 'failed' };
-    Object.entries(mapping).forEach(([id, key]) => {
-      $(`dashboard-${id}`).textContent = stats ? number.format(stats[key]) : '—';
-      $(`normalization-${id === 'normalized' ? 'successful' : id}`).textContent = stats ? number.format(stats[key]) : '—';
-    });
-  }
+  // ---------- Normalization ----------
   function selectedNormalizationRows() {
     return $('reprocess-option').checked ? state.materials : state.materials.filter((row) => row.normalization_status === 'pending');
   }
   function syncBusyControls() {
-    const busy = state.uploading || state.refreshing || state.normalizing || $('reprocess-dialog').open;
+    const busy = state.uploading || state.refreshing || state.normalizing || state.matching || $('reprocess-dialog').open;
     $('refresh-button').disabled = busy;
     $('normalization-refresh').disabled = busy;
     $('upload-button').disabled = busy || !state.file;
     $('run-normalization').disabled = busy || !state.loaded || !state.normalizationStats || selectedNormalizationRows().length === 0;
     $('reprocess-option').disabled = busy || !state.loaded || !state.normalizationStats;
     if (!state.normalizing) {
-      $('normalization-scope').textContent = !state.loaded || !state.normalizationStats ? 'Normalization data is unavailable. Refresh to reconnect.' : $('reprocess-option').checked ? `${number.format(state.materials.length)} loaded records will be reprocessed after confirmation.` : `${number.format(selectedNormalizationRows().length)} pending records are ready. Previously processed and failed records are left unchanged.`;
+      const pending = selectedNormalizationRows().length;
+      $('normalization-scope').textContent = !state.loaded || !state.normalizationStats ? 'Normalization data is unavailable. Refresh to reconnect.'
+        : $('reprocess-option').checked ? `${plural(state.materials.length, 'loaded record')} will be reprocessed after confirmation.`
+        : pending ? `${plural(pending, 'pending record')} ready to process. Processed records are left unchanged.` : 'All records are processed. Import more data or choose reprocess.';
     }
     $('run-normalization').setAttribute('aria-busy', String(state.normalizing));
+    window.dispatchEvent(new CustomEvent('matriq:workspace-busy', { detail: { busy: Boolean(state.uploading || state.refreshing || state.normalizing || $('reprocess-dialog').open) } }));
   }
   function changedDescription(original, normalized) {
     const text = element('p', 'comparison-description');
     if (normalized === null || normalized === undefined) {
-      text.append(element('span', 'unknown-value', 'Not available — no successful normalization result'));
+      text.append(element('span', 'unknown-value', 'Not available — no successful normalization yet'));
       return text;
     }
     const originalWords = new Set(original.split(/\s+/));
@@ -357,63 +412,70 @@
       actions.append(stateBadge(row), attributesButton(row));
       heading.append(identity, actions);
       const columns = element('div', 'comparison-columns');
-      columns.append(comparisonColumn('Original source', row.description, row.uom, row.category), comparisonColumn('Normalized', row.normalized_description, row.normalized_uom, row.normalized_category, true, row.description));
+      columns.append(comparisonColumn('Original', row.description, row.uom, row.category),
+        comparisonColumn('Normalized', row.normalized_description, row.normalized_uom, row.normalized_category, true, row.description));
       card.append(heading, columns);
-      if ((row.normalization_warnings || []).length) card.append(element('p', 'comparison-warning', `${row.normalization_warnings.length} review ${row.normalization_warnings.length === 1 ? 'warning' : 'warnings'} · Open attributes for source evidence and details.`));
+      const warnings = (row.normalization_warnings || []).length;
+      if (warnings) card.append(element('p', 'comparison-warning', `${plural(warnings, 'review warning')} — open attributes for details.`));
       return card;
     });
     $('comparison-list').replaceChildren(...cards);
-    $('comparison-total').textContent = state.loaded ? `${number.format(state.materials.length)} records` : 'Unavailable';
+    $('comparison-total').textContent = state.loaded ? plural(state.materials.length, 'record') : 'Unavailable';
     $('comparison-empty').hidden = rows.length > 0 || state.refreshing;
-    $('comparison-empty-copy').textContent = !state.loaded ? 'Comparison data is unavailable. Refresh to reconnect.' : state.materials.length ? 'No records match this search and state filter.' : 'Import a catalogue to start normalization.';
-    $('comparison-info').textContent = rows.length ? `Showing ${start + 1}–${Math.min(start + size, rows.length)} of ${number.format(rows.length)} records` : '0 records';
+    $('comparison-empty-copy').textContent = !state.loaded ? 'Comparison data is unavailable. Refresh to reconnect.' : state.materials.length ? 'No records match this search and filter.' : 'Import a catalogue to start normalization.';
+    $('comparison-info').textContent = rows.length ? `${number.format(start + 1)}–${number.format(Math.min(start + size, rows.length))} of ${plural(rows.length, 'record')}` : '0 records';
     $('comparison-page-info').textContent = `Page ${state.comparisonPage} of ${pages}`;
     $('comparison-previous').disabled = state.comparisonPage <= 1;
     $('comparison-next').disabled = state.comparisonPage >= pages;
   }
   function requestNormalization() {
-    if (state.normalizing || state.uploading || state.refreshing || $('reprocess-dialog').open || !state.loaded || !state.normalizationStats || !selectedNormalizationRows().length) return;
+    if (state.normalizing || state.uploading || state.refreshing || state.matching || $('reprocess-dialog').open || !state.loaded || !state.normalizationStats || !selectedNormalizationRows().length) return;
     if ($('reprocess-option').checked) {
-      $('reprocess-description').textContent = `You are about to reprocess ${number.format(state.materials.length)} loaded records, including successful and failed attempts.`;
+      $('reprocess-description').textContent = `This will reprocess ${number.format(state.materials.length)} loaded records, including ones that already succeeded or failed.`;
       $('reprocess-dialog').showModal();
       document.body.classList.add('modal-open');
       syncBusyControls();
     } else runNormalization(false);
   }
   async function runNormalization(reprocess) {
-    if (state.normalizing || state.uploading || state.refreshing) return;
+    if (state.normalizing || state.uploading || state.refreshing || state.matching) return;
     const ids = (reprocess ? state.materials : state.materials.filter((row) => row.normalization_status === 'pending')).map((row) => row.id);
     if (!ids.length) return;
     state.normalizing = true;
     syncBusyControls();
     $('run-normalization').classList.add('spinning');
-    $('run-normalization-text').textContent = 'Processing records…';
+    $('run-normalization-text').textContent = 'Processing…';
     showNotice('normalization-error', '');
     showNotice('normalization-result', '');
     const totals = { processed: 0, successful: 0, failed: 0, warning_count: 0, records_with_warnings: 0 };
     let completed = false;
     try {
       for (let offset = 0; offset < ids.length; offset += 1000) {
-        showNotice('normalization-progress', `Processing batch ${Math.floor(offset / 1000) + 1} of ${Math.ceil(ids.length / 1000)} · ${number.format(totals.processed)} records processed so far.`);
+        showNotice('normalization-progress', `Processing batch ${Math.floor(offset / 1000) + 1} of ${Math.ceil(ids.length / 1000)} · ${number.format(totals.processed)} records done so far.`);
         const result = await api('/api/normalize', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reprocess, material_ids: ids.slice(offset, offset + 1000), limit: 1000 }) });
         const keys = Object.keys(totals);
-        if (keys.some((key) => !Number.isInteger(result[key]) || result[key] < 0) || result.processed !== result.successful + result.failed) throw new Error('The backend returned incomplete processing counts. Refresh the data before retrying.');
+        if (keys.some((key) => !Number.isInteger(result[key]) || result[key] < 0) || result.processed !== result.successful + result.failed) {
+          throw new Error('The backend returned incomplete processing counts. Refresh before retrying.');
+        }
         keys.forEach((key) => { totals[key] += result[key]; });
       }
       completed = true;
     } catch (error) {
-      showNotice('normalization-error', `${error.message} ${totals.processed ? 'Earlier completed batches remain saved. Refresh results before retrying.' : 'Refresh results before retrying; a timed-out request may still complete.'}`);
+      showNotice('normalization-error', `${error.message} ${totals.processed ? 'Earlier batches are saved. Refresh before retrying.' : 'Refresh before retrying; a timed-out request may still complete.'}`);
     } finally {
-      const refreshed = await refresh();
-      if (completed || totals.processed) showNotice('normalization-result', `${completed ? 'Normalization complete' : 'Completed batches'}: ${number.format(totals.processed)} processed · ${number.format(totals.successful)} successful · ${number.format(totals.failed)} failed · ${number.format(totals.records_with_warnings)} records with warnings (${number.format(totals.warning_count)} warnings).${refreshed ? '' : ' Results are saved, but the workspace refresh was incomplete.'}`);
       state.normalizing = false;
+      const refreshed = await refresh();
+      if (completed || totals.processed) {
+        showNotice('normalization-result', `${completed ? 'Normalization complete' : 'Completed batches'}: ${number.format(totals.processed)} processed · ${number.format(totals.successful)} successful · ${number.format(totals.failed)} failed · ${plural(totals.records_with_warnings, 'record')} with warnings.${refreshed ? '' : ' Results are saved, but the refresh was incomplete.'}`);
+      }
       $('normalization-progress').hidden = true;
       $('run-normalization').classList.remove('spinning');
       $('run-normalization-text').textContent = 'Run Normalization';
       syncBusyControls();
     }
   }
-  function readable(name) { return String(name).replace(/_/g, ' ').replace(/^./, (letter) => letter.toUpperCase()); }
+
+  // ---------- Attribute drawer ----------
   function valueText(value) {
     return value === null || value === undefined ? 'Unknown' : Array.isArray(value) ? value.join(' × ') : typeof value === 'object' ? JSON.stringify(value) : String(value);
   }
@@ -421,12 +483,12 @@
     const block = element('div', 'evidence-block');
     if (!evidence || !evidence.length) { block.append(element('span', 'evidence-label', 'No source evidence available.')); return block; }
     evidence.forEach((entry) => {
-      block.append(element('span', 'evidence-label', `${readable(entry.field || 'source')} · characters ${entry.start ?? '?'}–${entry.end ?? '?'}`), element('code', 'source-evidence', entry.text ?? 'Unknown'));
+      block.append(element('span', 'evidence-label', `${readable(entry.field || 'source')} · chars ${entry.start ?? '?'}–${entry.end ?? '?'}`), element('code', 'source-evidence', entry.text ?? 'Unknown'));
     });
     return block;
   }
   function candidateNodes(candidate) {
-    const block = element('div');
+    const block = element('div', 'pair-attribute');
     const value = element('div', 'attribute-value', valueText(candidate.value));
     if (candidate.unit) value.append(element('span', 'attribute-unit', candidate.unit));
     block.append(value);
@@ -435,12 +497,19 @@
     block.append(evidenceNodes(candidate.evidence));
     return block;
   }
+  const EXPECTED_ATTRIBUTES = {
+    Bolts: ['product_type', 'material_grade', 'thread_diameter', 'length', 'thread_pitch'], Nuts: ['product_type', 'material_grade', 'thread_diameter', 'length', 'thread_pitch'],
+    Fasteners: ['product_type', 'material_grade', 'thread_diameter', 'length', 'thread_pitch'], Pipes: ['product_type', 'material_type', 'nominal_size', 'schedule', 'material_grade'],
+    Valves: ['valve_type', 'nominal_size', 'pressure_class', 'material_grade'], Bearings: ['bearing_type', 'model_number', 'dimensions', 'seal_suffix', 'clearance_suffix'],
+    Motors: ['power_rating', 'voltage', 'frequency', 'rpm', 'phase'], Pumps: ['pump_type', 'flow_rate', 'head', 'power_rating'],
+    'Electrical components': ['component_type', 'voltage', 'current', 'power_rating', 'model_number'],
+  };
   function renderAttributes(record) {
     const content = $('attributes-content');
     const stateLine = element('div', 'drawer-state');
-    stateLine.append(stateBadge(record), element('span', '', `Processing status: ${record.normalization_status}`));
+    stateLine.append(element('span', 'material-code', record.source_material_code), element('span', 'source-tag', record.source_cpse), stateBadge(record));
     const source = element('section', 'drawer-section');
-    source.append(element('h3', '', 'Original and normalized record'));
+    source.append(element('h3', '', 'Record'));
     const grid = element('dl', 'detail-grid');
     const timestamp = record.normalized_at ? new Date(record.normalized_at).toLocaleString() : 'Not processed';
     for (const [label, value, wide] of [
@@ -454,17 +523,12 @@
       grid.append(item);
     }
     source.append(grid);
-    content.append(stateLine, source);
+
     const extracted = element('section', 'drawer-section');
     extracted.append(element('h3', '', 'Technical attributes'));
-    const expected = {
-      Bolts: ['product_type', 'material_grade', 'thread_diameter', 'length', 'thread_pitch'], Nuts: ['product_type', 'material_grade', 'thread_diameter', 'length', 'thread_pitch'], Fasteners: ['product_type', 'material_grade', 'thread_diameter', 'length', 'thread_pitch'],
-      Pipes: ['product_type', 'material_type', 'nominal_size', 'schedule', 'material_grade'], Valves: ['valve_type', 'nominal_size', 'pressure_class', 'material_grade'],
-      Bearings: ['bearing_type', 'model_number', 'dimensions', 'seal_suffix', 'clearance_suffix'], Motors: ['power_rating', 'voltage', 'frequency', 'rpm', 'phase'],
-      Pumps: ['pump_type', 'flow_rate', 'head', 'power_rating'], 'Electrical components': ['component_type', 'voltage', 'current', 'power_rating', 'model_number'],
-    };
     const attributes = record.extracted_attributes || {};
-    const keys = [...new Set([...(expected[record.normalized_category || record.category] || []), ...Object.keys(attributes)])];
+    const keys = [...new Set([...(EXPECTED_ATTRIBUTES[record.normalized_category || record.category] || []), ...Object.keys(attributes)])];
+    const cards = element('div', 'attribute-grid');
     keys.forEach((key) => {
       const attribute = attributes[key], card = element('article', 'attribute-card');
       const heading = element('h4', '', readable(key));
@@ -473,19 +537,22 @@
       if (!attribute) card.append(element('p', 'unknown-value', 'Unknown — not stated or not reliably extracted.'));
       else if (attribute.ambiguous) {
         card.append(element('p', 'unknown-value', 'Unknown — no single value selected.'));
-        (attribute.candidates || []).forEach((candidate, index) => { card.append(element('p', 'candidate-label', `Source candidate ${index + 1}`), candidateNodes(candidate)); });
+        (attribute.candidates || []).forEach((candidate, index) => { card.append(element('p', 'candidate-label', `Candidate ${index + 1}`), candidateNodes(candidate)); });
       } else card.append(candidateNodes(attribute));
-      extracted.append(card);
+      cards.append(card);
     });
-    if (!keys.length) extracted.append(element('p', 'unknown-value', 'No supported attributes were extracted. Unknown specifications are not filled in.'));
+    if (keys.length) extracted.append(cards);
+    else extracted.append(element('p', 'unknown-value', 'No supported attributes were extracted. Unknown specifications are left blank.'));
+
     const warnings = element('section', 'drawer-section');
-    warnings.append(element('h3', '', 'Ambiguity and processing warnings'));
+    warnings.append(element('h3', '', 'Warnings'));
     if (record.normalization_warnings?.length) {
       const list = element('ul', 'warning-list');
       record.normalization_warnings.forEach((warning) => list.append(element('li', '', readable(warning))));
       warnings.append(list);
-    } else warnings.append(element('p', 'drawer-explanation', 'No processing warnings were reported. This does not certify engineering equivalence or completeness.'));
-    content.append(extracted, warnings, element('p', 'drawer-explanation', 'Values come from source-backed rules. Unknown values stay unknown. Nominal designations and pressure classes are not measured diameters or pressures.'));
+    } else warnings.append(element('p', 'drawer-explanation', 'No processing warnings.'));
+    content.append(stateLine, source, extracted, warnings,
+      element('p', 'drawer-explanation', 'Values come from source-backed rules; unknown values stay unknown. Nominal sizes and pressure classes are designations, not measurements.'));
   }
   async function openAttributes(id, opener) {
     const request = ++state.drawerRequest;
@@ -501,15 +568,35 @@
       if (state.drawerRequest === request && $('attributes-dialog').open) renderAttributes(record);
     } catch (error) {
       if (state.drawerRequest === request && $('attributes-dialog').open) showNotice('attributes-error', error.message);
-    } finally { if (state.drawerRequest === request) { $('attributes-loading').hidden = true; $('attributes-content').setAttribute('aria-busy', 'false'); } }
+    } finally {
+      if (state.drawerRequest === request) { $('attributes-loading').hidden = true; $('attributes-content').setAttribute('aria-busy', 'false'); }
+    }
   }
+  // Close a dialog when its backdrop (outside the panel) is clicked.
+  function closeOnBackdrop(dialog, allowed = () => true) {
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== dialog || !allowed()) return;
+      const box = dialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+    });
+  }
+  window.MatriqUI = { closeOnBackdrop };
 
+  // ---------- Events ----------
+  window.addEventListener('matriq:matching-busy', (event) => { state.matching = event.detail.busy; syncBusyControls(); });
   $('normalization-refresh').addEventListener('click', refresh);
   $('reprocess-option').addEventListener('change', syncBusyControls);
   $('run-normalization').addEventListener('click', requestNormalization);
   $('cancel-reprocess').addEventListener('click', () => $('reprocess-dialog').close());
   $('confirm-reprocess').addEventListener('click', () => { $('reprocess-dialog').close(); runNormalization(true); });
-  $('reprocess-dialog').addEventListener('close', () => { if ($('reprocess-dialog').open) return; document.body.classList.remove('modal-open'); syncBusyControls(); $('run-normalization').focus(); });
+  $('reprocess-dialog').addEventListener('close', () => {
+    if ($('reprocess-dialog').open) return;
+    document.body.classList.remove('modal-open');
+    syncBusyControls();
+    $('run-normalization').focus();
+  });
+  closeOnBackdrop($('reprocess-dialog'));
+  closeOnBackdrop($('attributes-dialog'));
   $('close-attributes').addEventListener('click', () => $('attributes-dialog').close());
   $('attributes-dialog').addEventListener('close', () => {
     if ($('attributes-dialog').open) return;
@@ -517,6 +604,7 @@
     document.body.classList.remove('modal-open');
     if (state.drawerOpener?.isConnected) state.drawerOpener.focus(); else $('main-content').focus({ preventScroll: true });
   });
+  // Keep keyboard focus inside the attribute drawer and confirmation dialog while they are open.
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Tab') return;
     const dialog = [$('attributes-dialog'), $('reprocess-dialog')].find((item) => item.open);
@@ -524,7 +612,7 @@
     const controls = [...dialog.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], [tabindex="0"]')].filter((item) => item.getClientRects().length);
     const first = controls[0], last = controls[controls.length - 1];
     if (!first) { event.preventDefault(); dialog.focus(); return; }
-    if (!dialog.contains(document.activeElement) || event.shiftKey && document.activeElement === first || !event.shiftKey && document.activeElement === last) {
+    if (!dialog.contains(document.activeElement) || (event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last)) {
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
     }
@@ -536,20 +624,25 @@
   $('menu-toggle').addEventListener('click', () => {
     const open = !$('sidebar').classList.contains('open');
     $('sidebar').classList.toggle('open', open);
-    $('sidebar').inert = !open;
+    $('sidebar').inert = !open && isMobile();
     $('sidebar-overlay').hidden = !open;
     $('menu-toggle').setAttribute('aria-expanded', String(open));
     if (open) $('sidebar').querySelector('[aria-current="page"]')?.focus();
   });
-  window.addEventListener('resize', () => { $('sidebar').inert = window.innerWidth <= 760 && !$('sidebar').classList.contains('open'); });
+  window.addEventListener('resize', () => {
+    if (!isMobile() && $('sidebar').classList.contains('open')) closeMenu();
+    $('sidebar').inert = isMobile() && !$('sidebar').classList.contains('open');
+  });
   $('sidebar-overlay').addEventListener('click', closeMenu);
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && $('sidebar').classList.contains('open')) closeMenu(); });
+  // The skip link moves focus without changing the page route.
+  document.querySelector('.skip-link').addEventListener('click', (event) => { event.preventDefault(); $('main-content').focus(); });
   window.addEventListener('hashchange', route);
   ['registry-search', 'cpse-filter', 'category-filter', 'normalization-filter'].forEach((id) => $(id).addEventListener(id === 'registry-search' ? 'input' : 'change', () => { state.page = 1; renderRegistry(); }));
   $('page-size').addEventListener('change', () => { state.size = Number($('page-size').value); state.page = 1; renderRegistry(); });
   $('previous-page').addEventListener('click', () => { state.page--; renderRegistry(); });
   $('next-page').addEventListener('click', () => { state.page++; renderRegistry(); });
-  $('clear-filters').addEventListener('click', () => { ['registry-search', 'cpse-filter', 'category-filter', 'normalization-filter'].forEach((id) => $(id).value = ''); state.page = 1; renderRegistry(); });
+  $('clear-filters').addEventListener('click', () => { ['registry-search', 'cpse-filter', 'category-filter', 'normalization-filter'].forEach((id) => { $(id).value = ''; }); state.page = 1; renderRegistry(); });
   $('drop-zone').addEventListener('click', () => { if (!state.uploading) $('file-input').click(); });
   $('drop-zone').addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!state.uploading) $('file-input').click(); } });
   $('file-input').addEventListener('change', (event) => { selectFile(event.target.files[0]); event.target.value = ''; });
@@ -557,12 +650,12 @@
   ['dragenter', 'dragover'].forEach((type) => $('drop-zone').addEventListener(type, (event) => { event.preventDefault(); if (!state.uploading) $('drop-zone').classList.add('dragover'); }));
   ['dragleave', 'drop'].forEach((type) => $('drop-zone').addEventListener(type, (event) => { event.preventDefault(); $('drop-zone').classList.remove('dragover'); }));
   $('drop-zone').addEventListener('drop', (event) => {
-    if (event.dataTransfer.files.length !== 1) { showNotice('upload-error', 'Choose one catalogue at a time.'); return; }
+    if (event.dataTransfer.files.length !== 1) { showNotice('upload-error', 'Drop one catalogue at a time.'); return; }
     selectFile(event.dataTransfer.files[0]);
   });
   $('upload-form').addEventListener('submit', importFile);
-  window.MATRIQ = { refresh, api };
   route();
-  if (API_BASE && $('docs-link')) $('docs-link').href = API_BASE + '/docs';
-  refresh();
+  // Deferred scripts all run before DOMContentLoaded, so matching.js and governance.js
+  // are listening for the 'matriq:workspace-refreshed' event this first refresh sends.
+  document.addEventListener('DOMContentLoaded', () => refresh(), { once: true });
 })();
